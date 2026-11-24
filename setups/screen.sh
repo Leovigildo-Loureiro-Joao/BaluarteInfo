@@ -3,7 +3,6 @@
 SESSION="plusultra"
 
 API_PATH="api"
-ADMIN_PATH="admin"
 FRONTEND_PATH=""
 
 echo "🛠️  Iniciando sessão '$SESSION' com screen..."
@@ -15,10 +14,6 @@ screen -dmS $SESSION
 screen -S $SESSION -X screen -t api
 screen -S $SESSION -p api -X stuff "cd $API_PATH && export $(cat .env | xargs)
 mvn spring-boot:run -Dspring-boot.run.jvmArguments='-Xms128m -Xmx256m'"
-
-# Janela: JavaFX Admin App
-screen -S $SESSION -X screen -t admin
-screen -S $SESSION -p admin -X stuff "cd $ADMIN_PATH  && MAVEN_OPTS="-Xmx512m" mvn javafx:run"
 
 # Janela: Frontend React (opcional)
 if [ -d "$FRONTEND_PATH" ]; then

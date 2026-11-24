@@ -64,7 +64,7 @@ public class InscritosService {
         inscritosModel.setNome(user.getNome());
         inscritosModel.setEmail(user.getEmail());
         inscritosModel.setTelefone(user.getTelefone());
-        if (actividade.getDataEvento().isAfter(LocalDateTime.now())) {
+        if (actividade.getDataEvento().isAfter(LocalDateTime.now()) && incrito) {
             inscritosModel=inscritosRepository.save(inscritosModel);
             ObjectMapper mapper= new ObjectMapper();
             mapper.registerModule(new JavaTimeModule());
@@ -128,7 +128,18 @@ public class InscritosService {
         return inscritosRepository.save(inscritosModel);
     }
 
+    public boolean JaEstaMarcado (long user_id, long actividade_id){
+        InscritosModel inscritosModel= Select(actividade_id);
+
+        return inscritosRepository.save(inscritosModel);
+    }
+
+
     public InscritosModel Select (long id){
+        return inscritosRepository.findById(id).orElseThrow(()-> new NoSuchElementException("Houve um erro inexperado"));
+    }
+
+    public InscritosModel Select (long id,long actividade_id){
         return inscritosRepository.findById(id).orElseThrow(()-> new NoSuchElementException("Houve um erro inexperado"));
     }
 
