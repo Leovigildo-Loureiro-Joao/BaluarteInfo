@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.igreja.api.dto.InfoDto;
 import com.igreja.api.services.InfoIgrejaService;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 @RestController
 public class InfoIgrejaController {

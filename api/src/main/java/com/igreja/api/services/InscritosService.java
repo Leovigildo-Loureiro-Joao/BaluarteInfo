@@ -16,8 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
 import com.igreja.api.dto.inscrito.InscritosData;
 import com.igreja.api.dto.inscrito.InscritosDto;
 import com.igreja.api.dto.inscrito.InscritosPublicDto;
@@ -64,10 +63,9 @@ public class InscritosService {
         inscritosModel.setNome(user.getNome());
         inscritosModel.setEmail(user.getEmail());
         inscritosModel.setTelefone(user.getTelefone());
-        if (actividade.getDataEvento().isAfter(LocalDateTime.now()) && incrito) {
+        if (actividade.getDataEvento().isAfter(LocalDateTime.now()) && !JaEstaMarcado(user.getId(), actividade.getId())) {
             inscritosModel=inscritosRepository.save(inscritosModel);
             ObjectMapper mapper= new ObjectMapper();
-            mapper.registerModule(new JavaTimeModule());
              String jsonData =mapper.writeValueAsString(Map.of(
                 "Id", inscritosModel.getId(),
                 "userId", user.getId(),
@@ -129,9 +127,7 @@ public class InscritosService {
     }
 
     public boolean JaEstaMarcado (long user_id, long actividade_id){
-        InscritosModel inscritosModel= Select(actividade_id);
-
-        return inscritosRepository.save(inscritosModel);
+        return inscritosRepository.findByActividadeUserId(actividade_id, user_id).isPresent();
     }
 
 
@@ -229,7 +225,6 @@ public class InscritosService {
 
     private String buildQrPayload(long inscricaoId, ActividadeModel actividade, Integer userId) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
         if (userId != null) {
             return mapper.writeValueAsString(Map.of(
                     "Id", inscricaoId,

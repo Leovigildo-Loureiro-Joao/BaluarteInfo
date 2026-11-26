@@ -1,6 +1,6 @@
 # API Coverage Checklist
 
-Objetivo: garantir que **todos os endpoints expostos em `api/`** tenham consumo no(s) cliente(s) (`baluarte/` e/ou `admin/`), ou estejam explicitamente marcados como “não aplicável”.
+Objetivo: garantir que **todos os endpoints expostos em `api/`** tenham consumo no cliente `baluarte/`, ou estejam explicitamente marcados como “não aplicável”.
 
 > Este checklist foi criado a partir de uma análise do código (controllers + buscas no frontend). Se você quiser regerar uma tabela completa automaticamente, veja `scripts/generate-api-coverage.py`.
 
@@ -104,16 +104,6 @@ Objetivo: garantir que **todos os endpoints expostos em `api/`** tenham consumo 
 - [x] `POST /public/mensagem/send` -> `baluarte/src/pages/Contacto.tsx` (visitante)
 - [x] `POST /user/mensagem/send` -> `baluarte/src/pages/Contacto.tsx` (logado)
 - [x] `GET /public/contacto-config` -> `baluarte/src/pages/Contacto.tsx` (dados de contacto configuráveis)
-
-## Pendente no cliente `admin/` (Java desktop)
-
-O módulo `admin/` (Java) consome parte grande do backend, mas ainda faltam chamadas para:
-
-- [ ] Perfil/audit: `GET/PUT /admin/profile`, `GET /admin/profile/audit`
-- [ ] Mensagens (admin): `GET /admin/mensagem/all`, `GET /admin/mensagem/{id}`, `POST /admin/mensagem/{id}/received`, `PUT /admin/mensagem/{id}/lido`, `DELETE /admin/mensagem/ignorar/{id}`, `DELETE /admin/mensagem/{id}`
-- [ ] Inscritos: `GET /admin/inscritos`
-- [ ] Sobre: `GET/PUT /admin/sobre`
-- [ ] Público: `GET /public/sobre`, `POST /public/mensagem/send`, endpoints públicos de inscrição/PDF (se o desktop precisar)
 
 ## Próxima execução sugerida
 

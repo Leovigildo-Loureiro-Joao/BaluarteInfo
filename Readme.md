@@ -9,25 +9,22 @@
 - **VS Code** – Edição e desenvolvimento geral
 - **Lunacy** – Prototipagem visual e design de interface
 - **Postman** – Testes de endpoints da API
-- **SceneBuilder** – Interface gráfica para o painel administrativo (JavaFX)
 
 ---
 
 ## 💡 Tecnologias e Arquitetura
 
 - **Spring Boot** – Backend com API RESTful, autenticação via JWT e Spring Security
-- **ReactJS** – Interface web para membros e visitantes da igreja
-- **JavaFX** – Painel administrativo desktop (uso interno)
+- **ReactJS** – Interface web para membros, visitantes e administração (site responsivo)
 - **Cloudinary** – Armazenamento de artigos e áudios da igreja (nuvem)
-- **ZuluJDK** – Ambiente de execução robusto para backend em produção
+- **Java 25 (Temurin)** – Ambiente de execução do backend (imagens Docker)
 - **Maven**
 
 ---
 
 ## 📱 Dispositivos Atendidos
 
-- 🖥️ **Desktop**: Administração interna (JavaFX)
-- 📲 **Mobile & Web**: Usuário final (ReactJS responsivo)
+- 📲 **Web & Mobile**: Usuário final e administração (ReactJS responsivo)
 
 ---
 
@@ -40,8 +37,7 @@
 ### ✅ Fase 2: Desenvolvimento
 - [x] Criação da API REST (Spring Boot)
 - [x] Criação do Frontend:
-  - [x] ReactJS (usuário)
-  - [x] JavaFX (administração)
+  - [x] ReactJS (usuário + administração)
 
 ### 🔄 Fase 3: Integração da API
 - [ ] Consumo da API no painel do **admin**

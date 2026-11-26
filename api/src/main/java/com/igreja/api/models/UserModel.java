@@ -73,6 +73,9 @@ public class UserModel implements UserDetails{
    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ComentarioModel> comentarios = new ArrayList<>();
 
+    @OneToMany(cascade = CascadeType.ALL,orphanRemoval = true,mappedBy = "user")
+    private List<NotificacaoModel> notificacaos = new ArrayList<>();
+
     @OneToMany(cascade = CascadeType.ALL,mappedBy = "user", fetch = FetchType.LAZY)
     private List<InscritosModel> inscritos=new ArrayList<>();
 

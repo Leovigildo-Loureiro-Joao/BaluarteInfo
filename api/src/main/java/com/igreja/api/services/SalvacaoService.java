@@ -2,8 +2,8 @@ package com.igreja.api.services;
 
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.igreja.api.dto.salvacao.SalvacaoDto;
 import com.igreja.api.dto.salvacao.SalvacaoDto.SalvacaoBotaoDto;
 import com.igreja.api.dto.salvacao.SalvacaoDto.SalvacaoFeedDto;
@@ -42,7 +42,7 @@ public class SalvacaoService {
     private String serialize(SalvacaoDto dto) {
         try {
             return objectMapper.writeValueAsString(dto);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Não foi possível serializar o conteúdo da Salvação.", exception);
         }
     }

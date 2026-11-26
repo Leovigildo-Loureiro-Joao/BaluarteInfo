@@ -16,16 +16,13 @@ import java.time.LocalDateTime;
 
 public interface InscritosRepository extends JpaRepository<InscritosModel, Long> {
     List<InscritosModel> findByActividade(ActividadeModel actividade);
-     @Query(
-        value = """
-            SELECT
-               *
-            FROM InscritosModel as inscr
-            WHERE inscr.actividade_id = :act_id
-            and inscr.user_id = :user_id
-        """
-    )
-    Optional<InscritosModel> findByActividadeUserId(@Param("act_id") long act_id,@Param("user_id") long user_id)
+    @Query("""
+    SELECT inscr
+    FROM InscritosModel inscr
+    WHERE inscr.actividade.id = :act_id
+      AND inscr.user.id = :user_id
+    """)
+    Optional<InscritosModel> findByActividadeUserId(@Param("act_id") long act_id,@Param("user_id") long user_id);
     long countByActividade(ActividadeModel actividade);
     long countByDataInscricaoBetween(LocalDateTime start, LocalDateTime end);
     Page<InscritosModel> findByActividade(ActividadeModel actividade, Pageable pageable);

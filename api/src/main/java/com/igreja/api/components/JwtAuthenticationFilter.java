@@ -13,7 +13,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.igreja.api.dto.error.ApiErrorResponse;
 import com.igreja.api.enums.UserStatus;
 import com.igreja.api.models.UserModel;

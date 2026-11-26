@@ -11,9 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -46,7 +46,7 @@ import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.services.ComentarioService;
 import com.igreja.api.services.GoogleOAuthService;
 import com.igreja.api.services.InscritosService;
-import com.igreja.api.services.MensagemService;
+import com.igreja.api.services.EmailSenderService;
 import com.igreja.api.services.UserService;
 import com.igreja.api.services.UserDownloadService;
 
@@ -72,31 +72,31 @@ class UserControllerSecurityTest {
     @Autowired
     private org.springframework.test.web.servlet.MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private UserService userService;
 
-    @MockBean
+    @MockitoBean
     private AuthenticationManager authenticationManager;
 
-    @MockBean
+    @MockitoBean
     private JwUtil jwtUtil;
 
-    @MockBean
+    @MockitoBean
     private AdminAuditLogService adminAuditLogService;
 
-    @MockBean
-    private MensagemService mensagemService;
+    @MockitoBean
+    private EmailSenderService mensagemService;
 
-    @MockBean
+    @MockitoBean
     private ComentarioService comentarioService;
 
-    @MockBean
+    @MockitoBean
     private InscritosService inscritosService;
 
-    @MockBean
+    @MockitoBean
     private UserDownloadService userDownloadService;
 
-    @MockBean
+    @MockitoBean
     private GoogleOAuthService googleOAuthService;
 
     @Test

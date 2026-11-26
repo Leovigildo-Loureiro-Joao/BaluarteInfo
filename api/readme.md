@@ -193,6 +193,8 @@ No Swagger é possível ver os campos obrigatórios de cada endpoint.
 
 ### Utilizador
 
+postgresql://neondb_owner:npg_lRXDLsJ1hub4@ep-super-wildflower-bdlm6738-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+
 - `POST /user/comentario`
 - `PUT /user/comentario/edit/{id}`
 - `DELETE /user/comentario/delete/{id}`

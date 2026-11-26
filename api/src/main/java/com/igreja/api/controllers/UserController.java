@@ -41,7 +41,7 @@ import com.igreja.api.services.UserService;
 import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.enums.AdminAuditType;
 import com.igreja.api.services.GoogleOAuthService;
-import com.igreja.api.services.MensagemService;
+import com.igreja.api.services.EmailSenderService;
 import com.igreja.api.services.ComentarioService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.UserDownloadService;
@@ -57,7 +57,7 @@ import java.util.UUID;
 
 import io.jsonwebtoken.Claims;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,7 +71,7 @@ public class UserController {
     private final JwUtil jwtUtil;
     private final PasswordEncoder passwordEncoder;
     private final AdminAuditLogService adminAuditLogService;
-    private final MensagemService mensagemService;
+    private final EmailSenderService mensagemService;
     private final ComentarioService comentarioService;
     private final InscritosService inscritosService;
     private final UserDownloadService userDownloadService;
@@ -86,7 +86,7 @@ public class UserController {
             JwUtil jwtUtil,
             PasswordEncoder passwordEncoder,
             AdminAuditLogService adminAuditLogService,
-            MensagemService mensagemService,
+            EmailSenderService mensagemService,
             ComentarioService comentarioService,
             InscritosService inscritosService,
             UserDownloadService userDownloadService,
@@ -374,41 +374,6 @@ public class UserController {
                         result.getTotalElements(), result.getTotalPages()));
     }
 
-    @GetMapping("/user/me/mensagens")
-    public ResponseEntity<?> myMessages(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) MensagemType tipo,
-            @RequestParam(required = false) Boolean lido) {
-        var pageable = org.springframework.data.domain.PageRequest.of(page, size);
-        var result = mensagemService.pageForUser(userDetails.getUsername(), tipo, lido, pageable)
-                .map(msg -> new MensagemUserDto(
-                        msg.getId(),
-                        msg.getDescricao(),
-                        msg.getAssunto(),
-                        msg.getEmail(),
-                        msg.getDestino(),
-                        msg.isLido(),
-                        msg.getTipo(),
-                        msg.getStatus(),
-                        msg.getDataPublicacao()));
-        return ResponseEntity.ok(new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
-                result.getTotalElements(), result.getTotalPages()));
-    }
-
-    @PutMapping("/user/me/mensagens/{id}/lido")
-    public ResponseEntity<?> markMyMessageAsRead(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @PathVariable("id") int id,
-            @RequestParam(defaultValue = "true") boolean lido) {
-        var mensagem = mensagemService.Select(id);
-        var email = userDetails.getUsername();
-        if (!(email.equalsIgnoreCase(mensagem.getEmail()) || email.equalsIgnoreCase(mensagem.getDestino()))) {
-            return ResponseEntity.status(403).body(Map.of("message", "Sem permissão para esta mensagem."));
-        }
-        return ResponseEntity.ok(mensagemService.marcarLido(id, lido));
-    }
 
     @GetMapping("/user/me/inscricoes")
     public ResponseEntity<?> myInscricoes(

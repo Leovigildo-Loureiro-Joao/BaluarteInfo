@@ -1,7 +1,7 @@
 # ============================
 # ⚙️ 1️⃣ STAGE DE BUILD
 # ============================
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 
 # Define diretório de trabalho
 WORKDIR /app
@@ -24,7 +24,7 @@ RUN mv target/*.jar target/app.jar
 # ============================
 # ⚙️ 2️⃣ STAGE DE RUNTIME
 # ============================
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 # Evita rodar como root
 RUN addgroup --system spring && adduser --system --ingroup spring spring

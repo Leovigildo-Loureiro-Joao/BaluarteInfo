@@ -20,7 +20,7 @@ import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
+import tools.jackson.core.JacksonException;
 import com.igreja.api.dto.error.ApiErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -125,7 +125,7 @@ public class GlobalExceptionHandler {
             HttpMessageNotWritableException exception,
             HttpServletRequest request) {
         Throwable cause = exception.getMostSpecificCause();
-        if (cause instanceof JsonMappingException mapping) {
+        if (cause instanceof JacksonException mapping) {
             log.error("Serialization error on {} {}: {} | path={}",
                     request.getMethod(),
                     request.getRequestURI(),

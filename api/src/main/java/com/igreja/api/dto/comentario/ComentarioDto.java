@@ -1,6 +1,6 @@
 package com.igreja.api.dto.comentario;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 import com.igreja.api.enums.ComentarioType;
 

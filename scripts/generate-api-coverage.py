@@ -6,7 +6,6 @@ from pathlib import Path
 
 CONTROLLERS = Path("api/src/main/java/com/igreja/api/controllers")
 BALUARTE = Path("baluarte/src")
-ADMIN_JAVA = Path("admin/src/main/java")
 
 ABS_PREFIXES = ("/auth", "/admin", "/user", "/public", "/health")
 
@@ -77,9 +76,8 @@ def load_tree_text(root: Path, exts: set[str]) -> str:
 
 def main() -> None:
     baluarte_text = load_tree_text(BALUARTE, exts={".ts", ".tsx", ".js", ".jsx"})
-    admin_text = load_tree_text(ADMIN_JAVA, exts={".java"})
 
-    rows: list[tuple[str, str, str, bool, bool]] = []
+    rows: list[tuple[str, str, str, bool]] = []
 
     for f in sorted(CONTROLLERS.glob("*.java")):
         text = read_text(f)
@@ -100,11 +98,10 @@ def main() -> None:
                 continue
             b = base_path(full)
             used_baluarte = b in baluarte_text
-            used_admin = b in admin_text
-            rows.append((full, http, f.name, used_baluarte, used_admin))
+            rows.append((full, http, f.name, used_baluarte))
 
     seen: set[tuple[str, str]] = set()
-    dedup: list[tuple[str, str, str, bool, bool]] = []
+    dedup: list[tuple[str, str, str, bool]] = []
     for r in rows:
         key = (r[0], r[1])
         if key in seen:
@@ -118,22 +115,20 @@ def main() -> None:
     dedup.sort(key=lambda r: (r[0], method_order(r[1])))
 
     missing_baluarte = [r for r in dedup if not r[3]]
-    missing_admin = [r for r in dedup if not r[4]]
 
-    print("# API Coverage (baluarte/admin)\n")
+    print("# API Coverage (baluarte)\n")
     print("Gerado automaticamente a partir de `api/src/main/java/com/igreja/api/controllers/*.java`.\n")
     print("Legenda: `✅` consumido / `❌` não consumido (por busca textual simples).\n")
 
     print("## Resumo\n")
     print(f"- Total de rotas detectadas: **{len(dedup)}**")
-    print(f"- Sem uso em `baluarte/src`: **{len(missing_baluarte)}**")
-    print(f"- Sem uso em `admin/src/main/java`: **{len(missing_admin)}**\n")
+    print(f"- Sem uso em `baluarte/src`: **{len(missing_baluarte)}**\n")
 
     print("## Tabela completa\n")
-    print("| Método | Rota | Controller | baluarte | admin/java |")
-    print("|---|---|---|---|---|")
-    for full, http, ctrl, ub, ua in dedup:
-        print(f"| `{http}` | `{full}` | `{ctrl}` | {'✅' if ub else '❌'} | {'✅' if ua else '❌'} |")
+    print("| Método | Rota | Controller | baluarte |")
+    print("|---|---|---|---|")
+    for full, http, ctrl, ub in dedup:
+        print(f"| `{http}` | `{full}` | `{ctrl}` | {'✅' if ub else '❌'} |")
 
 
 if __name__ == "__main__":

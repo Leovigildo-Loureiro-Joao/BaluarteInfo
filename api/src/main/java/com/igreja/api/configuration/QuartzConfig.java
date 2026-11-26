@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Configuration;
 import com.igreja.api.jobs.GaleriaJob;
 import com.igreja.api.jobs.InscritosJob;
 import com.igreja.api.jobs.LembreteJob;
-import com.igreja.api.jobs.MensagemPendenteJob;
 import com.igreja.api.jobs.NotificacaoCleanupJob;
 import com.igreja.api.jobs.VistosJob;
 
@@ -106,23 +105,6 @@ public class QuartzConfig {
         .build();
     }
 
-
-    @Bean
-    public Trigger MensagemPendenteTrigger(){
-        return TriggerBuilder.newTrigger()
-        .forJob(MensagemPendenteDetail())
-        .withIdentity("MensagemPendenteTrigger")
-        .withSchedule(CronScheduleBuilder.cronSchedule(mensagemPendentesCron))
-        .build();
-    }
-
-    @Bean
-    public JobDetail MensagemPendenteDetail(){
-        return JobBuilder.newJob(MensagemPendenteJob.class)
-        .withIdentity("MensagemPendenteDetail")
-        .storeDurably()
-        .build();
-    }
 
     @Bean
     public Trigger NotificacaoCleanupTrigger() {

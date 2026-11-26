@@ -1,5 +1,6 @@
 package com.igreja.api.controllers;
 
+import java.io.IOException;
 import java.util.Map;
 
 import org.springframework.data.domain.PageRequest;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.igreja.api.dto.PageResponse;
 import com.igreja.api.services.NotificacaoService;
+
+import jakarta.mail.MessagingException;
 
 @RestController
 public class NotificacaoController {
@@ -57,5 +60,16 @@ public class NotificacaoController {
     @PutMapping("/admin/notificacao/{id}/ler")
     public ResponseEntity<?> markNotificationAsRead(@PathVariable int id) {
         return ResponseEntity.ok(service.markAsRead(id));
+    }
+
+    @GetMapping(value = "/notificacao/test")
+    public ResponseEntity<?> Test() throws IOException {
+        try {
+            service.test();
+        } catch (MessagingException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        return ResponseEntity.ok("oi");
     }
 }

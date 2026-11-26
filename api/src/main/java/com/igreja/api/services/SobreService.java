@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.igreja.api.dto.sobre.SobreDto;
 import com.igreja.api.dto.sobre.SobreDto.BotaoDto;
 import com.igreja.api.dto.sobre.SobreDto.ContatoDto;
@@ -55,7 +55,7 @@ public class SobreService {
     private String serialize(SobreDto dto) {
         try {
             return objectMapper.writeValueAsString(dto);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Não foi possível serializar o conteúdo do Sobre.", exception);
         }
     }

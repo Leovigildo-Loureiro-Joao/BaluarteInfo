@@ -1,12 +1,76 @@
 services:
+  # ---------------------------------------------------------------
+  # API (Spring Boot 4 / Java 25) — build a partir de api/Dockerfile
+  # ---------------------------------------------------------------
   - type: web
     name: baluarte-api
-    env: docker
+    runtime: docker
     plan: free
-    dockerfilePath: api/Dockerfile
-    buildContext: ./api
-    autoDeploy: true
+    region: frankfurt
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
     envVars:
-      - key: PORT
-        value: 8080
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # --- Segurança ---
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MS
+        value: 86400000
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # --- Base de dados ---
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # --- Email (SMTP) ---
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      # --- Cloudinary (media) ---
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # --- Integrações ---
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
 
+  # ---------------------------------------------------------------
+  # Frontend (React/Vite) — static site com rewrites de SPA
+  # ---------------------------------------------------------------
+  - type: web
+    name: baluarte-web
+    runtime: static
+    rootDir: baluarte
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

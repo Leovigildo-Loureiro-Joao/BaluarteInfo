@@ -1,6 +1,6 @@
 package com.igreja.api.dto.config;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.igreja.api.enums.ConfigType;
 
 import jakarta.persistence.EnumType;

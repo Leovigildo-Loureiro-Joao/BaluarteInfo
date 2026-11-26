@@ -1,18 +1,17 @@
-# docker-compose.yml
-version: '3.9'
 services:
   postgres:
-    image: postgres:16
-    container_name: igreja-db
+    image: postgres:18
+    container_name: shared-postgres
     restart: always
     environment:
-      POSTGRES_DB: igreja_db
       POSTGRES_USER: dev
       POSTGRES_PASSWORD: Lp11Baluarte
+      POSTGRES_DB: db1
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+
 volumes:
   pgdata:
-
