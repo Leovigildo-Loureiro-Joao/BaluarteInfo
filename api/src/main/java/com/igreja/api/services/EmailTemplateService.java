@@ -1,10 +1,13 @@
 
 package com.igreja.api.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -19,6 +22,9 @@ public class EmailTemplateService {
                     "dd 'de' MMMM 'de' yyyy 'às' HH:mm",
                     Locale.forLanguageTag("pt-PT")
             );
+
+    @Value("${app.frontend.url:http://localhost:5173}")
+    private String frontendUrl;
 
     private final TemplateEngine templateEngine;
 
@@ -102,9 +108,73 @@ public class EmailTemplateService {
     }
 
     /**
+     * Notificação de novo artigo publicado.
+     */
+    public String artigo(
+            String nome,
+            String titulo,
+            String urlConteudo
+    ) {
+        Context context = new Context();
+        context.setVariable("nome", nome);
+        context.setVariable("titulo", titulo);
+        context.setVariable("urlConteudo", urlConteudo);
+
+        return render("artigo", context);
+    }
+
+    /**
+     * Notificação de novo vídeo publicado.
+     */
+    public String video(
+            String nome,
+            String actividade,
+            String urlVideo
+    ) {
+        Context context = new Context();
+        context.setVariable("nome", nome);
+        context.setVariable("actividade", actividade);
+        context.setVariable("urlVideo", urlVideo);
+
+        return render("video", context);
+    }
+
+    /**
+     * Ficha de inscrição (enviada ao inscrito, com anexos PDF/QR).
+     */
+    public String inscricao(
+            String nome,
+            String email,
+            String telefone,
+            long idInscrito,
+            String actividade,
+            String moderador,
+            String dataHora,
+            List<String> programacao,
+            String urlActividade
+    ) {
+        Context context = new Context();
+        context.setVariable("nome", nome);
+        context.setVariable("email", email);
+        context.setVariable("telefone", telefone);
+        context.setVariable("idInscrito", idInscrito);
+        context.setVariable("actividade", actividade);
+        context.setVariable("moderador", moderador);
+        context.setVariable("dataHora", dataHora);
+        context.setVariable("programacao", programacao != null ? programacao : List.of());
+        context.setVariable("urlActividade", urlActividade);
+
+        return render("inscricao", context);
+    }
+
+    /**
      * Processa o template Thymeleaf e devolve o HTML.
      */
     private String render(String template, Context context) {
+        // Variáveis comuns a todos os templates.
+        context.setVariable("ano", LocalDate.now().getYear());
+        context.setVariable("urlPortal", frontendUrl);
+
         return templateEngine.process(
                 TEMPLATE_PATH + template,
                 context

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>A tua inscrição está confirmada.</title>
+  <style>
+    body { margin:0; padding:0; background:#f2f2f2; font-family:Arial,Helvetica,sans-serif; color:#242424; }
+    table { border-collapse:collapse; }
+    img { border:0; display:block; }
+    .wrapper { width:100%; background:#f2f2f2; padding:32px 12px; }
+    .container { width:100%; max-width:600px; margin:0 auto; background:#ffffff; }
+    .brand { background:#171717; padding:27px 32px; text-align:center; }
+    .brand-name { margin:0; color:#ffffff; font-family:Georgia,'Times New Roman',serif; font-size:23px; letter-spacing:1.8px; font-weight:normal; }
+    .brand-line { width:42px; height:2px; background:#CB2020; margin:13px auto 0; }
+    .content { padding:42px 42px 36px; }
+    .eyebrow { margin:0 0 13px; color:#CB2020; font-size:11px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; }
+    h1 { margin:0 0 22px; color:#1d1d1d; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.25; font-weight:normal; }
+    h3 { margin:24px 0 10px; color:#1d1d1d; font-family:Georgia,'Times New Roman',serif; font-size:17px; font-weight:normal; letter-spacing:0.5px; }
+    p { margin:0 0 17px; color:#555555; font-size:15px; line-height:1.75; }
+    .highlight { margin:24px 0; padding:18px 20px; background:#f9fafb; border-left:3px solid #CB2020; color:#343434; font-size:15px; line-height:1.65; }
+    .highlight p { margin:0 0 6px; color:#343434; font-size:15px; line-height:1.65; }
+    .highlight p:last-child { margin-bottom:0; }
+    ul { margin:0 0 17px; padding-left:20px; }
+    li { margin:0 0 7px; color:#555555; font-size:14px; line-height:1.7; }
+    .button-wrap { padding:10px 0 22px; }
+    .button { display:inline-block; background:#222222; color:#ffffff !important; text-decoration:none; padding:15px 25px; font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; }
+    .note { color:#858585; font-size:12px; line-height:1.6; }
+    .footer { background:#f8f8f8; border-top:1px solid #eeeeee; padding:25px 32px; text-align:center; }
+    .footer p { margin:0 0 8px; color:#777777; font-size:12px; line-height:1.6; }
+    .footer a { color:#CB2020; text-decoration:underline; }
+    @media screen and (max-width:600px) {
+      .wrapper { padding:12px 8px !important; }
+      .content { padding:32px 23px 27px !important; }
+      .brand { padding:23px 18px !important; }
+      .footer { padding:22px 18px !important; }
+      h1 { font-size:26px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div style="display:none;font-size:1px;color:#f2f2f2;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;" th:text="'A tua inscrição na actividade ' + ${actividade} + ' foi confirmada.Segue em anexo a ficha em PDF e o QR code.'">A tua inscrição foi confirmada.</div>
+  <table role="presentation" width="100%" class="wrapper">
+    <tr><td align="center">
+      <table role="presentation" width="600" class="container">
+        <tr><td class="brand">
+          <p class="brand-name">IGREJA BALUARTE</p>
+          <div class="brand-line"></div>
+        </td></tr>
+        <tr><td class="content">
+          <p class="eyebrow">Inscrição confirmada</p>
+          <h1>A tua inscrição está confirmada.</h1>
+          <p>Olá, <span th:text="${nome}">Nome</span>!</p>
+          <p>A tua inscrição na actividade <strong th:text="${actividade}">Nome da actividade</strong> foi registada com sucesso. Os detalhes estão abaixo.</p>
+          <div class="highlight">
+            <p><strong>Moderador:</strong> <span th:text="${moderador}">Moderador</span></p>
+            <p><strong>Data e hora:</strong> <span th:text="${dataHora}">Data e hora</span></p>
+            <p><strong>N.º de inscrição:</strong> <span th:text="${idInscrito}">0</span></p>
+          </div>
+          <h3>Inscrito</h3>
+          <ul>
+            <li><strong>Nome:</strong> <span th:text="${nome}">Nome</span></li>
+            <li><strong>Email:</strong> <span th:text="${email}">Email</span></li>
+            <li><strong>Telefone:</strong> <span th:text="${telefone}">Telefone</span></li>
+          </ul>
+          <h3>Programação</h3>
+          <ul>
+            <li th:each="item : ${programacao}" th:text="${item}">Programação</li>
+          </ul>
+          <div class="button-wrap">
+            <a class="button" th:href="${urlActividade}">Ver actividade</a>
+          </div>
+          <p class="note">Segue em anexo a ficha de inscrição em PDF e o QR code para apresentar no check-in. Se os anexos não abrirem, usa o botão acima para consultar a actividade no portal.</p>
+        </td></tr>
+        <tr><td class="footer">
+          <p><strong style="color:#333333;">Igreja Baluarte</strong></p>
+          <p>Uma comunidade de fé, comunhão e serviço.</p>
+          <p>Esta é uma mensagem automática enviada pelo portal da Igreja Baluarte.</p>
+          <p th:text="'© ' + ${ano} + ' Igreja Baluarte. Todos os direitos reservados.'">© Igreja Baluarte. Todos os direitos reservados.</p>
+          <p><a th:href="${urlPortal}">Visitar o portal</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

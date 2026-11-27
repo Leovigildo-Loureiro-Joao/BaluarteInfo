@@ -20,11 +20,13 @@ import com.igreja.api.models.ActividadeModel;
 import com.igreja.api.models.ArtigoModel;
 import com.igreja.api.models.MidiaModel;
 import com.igreja.api.models.NotificacaoModel;
+import com.igreja.api.models.UserModel;
 import com.igreja.api.repositories.ArtigosRepository;
 import com.igreja.api.repositories.ComentarioRepository;
 import com.igreja.api.repositories.InscritosRepository;
 import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.NotificacaoRepository;
+import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.repositories.VistosRepository;
 
 import jakarta.mail.MessagingException;
@@ -54,6 +56,7 @@ public class NotificacaoService {
     private final ArtigosRepository artigosRepository;
     private final MidiaRepository midiaRepository;
     private final VistosRepository vistosRepository;
+
 
     public NotificacaoService(
             NotificacaoRepository notificacaoRepository,
@@ -217,52 +220,81 @@ public class NotificacaoService {
 
 
     public void notifyVistos() {
-
         double limite = configService.numberValueOrDefault(
                 ConfigType.VisitasLimite, 100);
-
-        artigosRepository.findAll().forEach(artigo -> {
-
-            long totalVistos = vistosRepository.countByArtigo(artigo);
-
-            if (totalVistos >= limite) {
-
-                String descricao = "O artigo " + artigo.getTitulo()
-                        + " atingiu " + totalVistos
-                        + " visualizações e poderá merecer destaque "
-                        + "na plataforma.";
-
-                createNotificationIfAbsent(
-                        "VISTOS:ARTIGO:" + artigo.getId(),
-                        artigo.getTitulo(),
-                        descricao,
-                        NotificacaoType.VISTOS
-                );
-            }
+        long pos = 1;
+        UserModel user = userService.findById(pos);
+        midiaRepository.findAll().forEach(midia -> {
+            String descricao = "multimédia "+ midia.getTitulo();
+            notifyVistoByType("midia",midia,limite,descricao,user);
         });
 
-        midiaRepository.findAll().forEach(midia -> {
-
-            long totalVistos = vistosRepository.countByMidia(midia);
-
-            if (totalVistos >= limite) {
-
-                String descricao = "O conteúdo multimédia "
-                        + midia.getTitulo() + " atingiu "
-                        + totalVistos
-                        + " visualizações e poderá merecer destaque "
-                        + "na plataforma.";
-
-                createNotificationIfAbsent(
-                        "VISTOS:MIDIA:" + midia.getId(),
-                        midia.getTitulo(),
-                        descricao,
-                        NotificacaoType.VISTOS
-                );
-            }
+         artigosRepository.findAll().forEach(artigo -> {
+            String descricao = "do artigo "+ artigo.getTitulo();
+            notifyVistoByType("midia",artigo,limite,descricao,user);
         });
     }
 
+    public long contVistoByType(Object object){
+        if(object instanceof ArtigoModel){
+            ArtigoModel artigo=(ArtigoModel)object;
+            return vistosRepository.countByArtigo(artigo);
+        }
+        if(object instanceof MidiaModel){
+            MidiaModel midia=(MidiaModel)object;
+            return vistosRepository.countByMidia(midia);
+        }
+        return 0;
+    }
+
+    private void notifyVistoByType(String type,Object object,double limite,String descricao,UserModel user){
+        long totalVistos = contVistoByType(object);
+
+        if (totalVistos >= limite) {
+
+                String html = emailTemplateService.vistos(
+                    user.getNome(),
+                    descricao,
+                    totalVistos,
+                    frontendUrl + "/"+type
+            );
+
+            try {
+                sendEmailService.enviarMensagem(
+                    new MensagemDto(
+                            descricao,
+                            html,
+                            user.getEmail()
+                    )
+                );
+            } catch (MessagingException e) {
+                e.printStackTrace();
+            }
+            createAbsentNotification(object,descricao);
+
+        }
+    }
+
+    public void createAbsentNotification(Object object,String descricao){
+        if(object instanceof ArtigoModel){
+            ArtigoModel artigo=(ArtigoModel)object;
+           createNotificationIfAbsent(
+                    "VISTOS:ARTIGO:" + artigo.getId(),
+                    artigo.getTitulo(),
+                    descricao,
+                    NotificacaoType.VISTOS
+            );
+        }
+        if(object instanceof MidiaModel){
+            MidiaModel midia=(MidiaModel)object;
+            createNotificationIfAbsent(
+                    "VISTOS:MIDIA:" + midia.getId(),
+                    midia.getTitulo(),
+                    descricao,
+                    NotificacaoType.VISTOS
+            );
+        }
+    }
 
     public void notifyEmailUsersVideo(List<ActividadeModel> actividades) throws MessagingException{
 
