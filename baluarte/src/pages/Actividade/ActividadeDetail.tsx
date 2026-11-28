@@ -1,5 +1,5 @@
 // src/pages/Actividade/ActividadeDetail.tsx
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -28,6 +28,8 @@ import {
 } from "../../types/api";
 import { apiFetch } from "../../utils/api";
 import { getAuthToken, getStoredUser } from "../../utils/auth";
+import { CartaoInscricao } from "../../components/inscricao/CartaoInscricao";
+import type { CartaoInscricaoHandle } from "../../components/inscricao/CartaoInscricao";
 
 const readApiErrorMessage = async (res: Response, fallback: string) => {
   const contentType = res.headers.get("content-type") || "";
@@ -58,6 +60,7 @@ const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary;
   const [pdfError, setPdfError] = useState("");
   const [inscricaoId, setInscricaoId] = useState<number | null>(null);
   const [qrBlobUrl, setQrBlobUrl] = useState<string>("");
+  const cartaoRef = useRef<CartaoInscricaoHandle>(null);
   const [formData, setFormData] = useState({
     nome: "",
     email: "",
@@ -222,29 +225,36 @@ const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary;
             </div>
           </div>
         ) : (
-          <div className="text-center py-2">
+          <div className="py-2">
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
               <FiCheckCircle className="text-primary text-3xl" />
             </div>
-            <h4 className="text-xl font-bold mb-2">QR gerado</h4>
-            <p className="text-gray-600 mb-3">
-              Guarde este QR para validar sua inscrição. Também enviamos a ficha (PDF) no seu email.
+            <h4 className="text-center text-xl font-bold mb-2">Inscrição confirmada</h4>
+            <p className="text-center text-gray-600 mb-4">
+              Guarde o cartão abaixo para validar a sua inscrição. Também enviamos a ficha (PDF) por email.
             </p>
-            {qrBlobUrl && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <img src={qrBlobUrl} alt="QR de inscrição" className="mx-auto max-w-[260px] w-full h-auto" />
-              </div>
-            )}
-            <div className="flex flex-col sm:flex-row gap-2 mt-4">
-              <a
-                href={qrBlobUrl || undefined}
-                download={`inscricao-actividade-${actividade.id}.png`}
-                className={`flex-1 px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors text-center ${
-                  qrBlobUrl ? "" : "pointer-events-none opacity-50"
-                }`}
+            <CartaoInscricao
+              ref={cartaoRef}
+              inscricaoId={inscricaoId}
+              titulo={actividade.titulo}
+              tema={actividade.tema}
+              dataEvento={actividade.dataEvento}
+              endereco={actividade.endereco}
+              organizador={actividade.organizador}
+              nome={formData.nome}
+              email={formData.email}
+              telefone={formData.telefone}
+              qrDataUrl={qrBlobUrl}
+              fileName={`cartao-inscricao-${actividade.id}.png`}
+            />
+            <div className="flex flex-col sm:flex-row gap-2 mt-4 print:hidden">
+              <button
+                type="button"
+                onClick={() => cartaoRef.current?.download()}
+                className="flex-1 px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors text-center"
               >
-                Baixar PNG
-              </a>
+                Descarregar cartão
+              </button>
               <button
                 type="button"
                 onClick={downloadPdf}
@@ -307,6 +317,9 @@ const InscricaoContaModal = ({
   qrBlobUrl: string;
   onClose: () => void;
 }) => {
+  const cartaoRef = useRef<CartaoInscricaoHandle>(null);
+  const utilizador = getStoredUser();
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -315,40 +328,44 @@ const InscricaoContaModal = ({
       className="bg-white rounded-2xl shadow-xl p-6 max-w-lg w-full mx-4"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between mb-5 print:hidden">
         <h3 className="text-2xl font-bold text-primary">Inscrição confirmada</h3>
         <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
           <FiAlertCircle size={22} />
         </button>
       </div>
 
-      <div className="text-center py-2">
+      <div className="py-2">
         <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
           <FiCheckCircle className="text-primary text-3xl" />
         </div>
-        <h4 className="text-xl font-bold mb-2">QR gerado</h4>
-        <p className="text-gray-600 mb-3">
-          Guarde este QR para validar sua inscrição em <strong>{actividade.titulo}</strong>.
+        <h4 className="text-center text-xl font-bold mb-2">Inscrição confirmada</h4>
+        <p className="text-center text-gray-600 mb-4">
+          Guarde o cartão abaixo para validar a sua inscrição em <strong>{actividade.titulo}</strong>.
         </p>
 
-        {qrBlobUrl ? (
-          <div className="bg-gray-50 rounded-lg p-4">
-            <img src={qrBlobUrl} alt="QR de inscrição" className="mx-auto max-w-[260px] w-full h-auto" />
-          </div>
-        ) : (
-          <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">QR indisponível.</div>
-        )}
+        <CartaoInscricao
+          ref={cartaoRef}
+          titulo={actividade.titulo}
+          tema={actividade.tema}
+          dataEvento={actividade.dataEvento}
+          endereco={actividade.endereco}
+          organizador={actividade.organizador}
+          nome={utilizador?.nome || ""}
+          email={utilizador?.email || ""}
+          telefone={utilizador?.telefone || ""}
+          qrDataUrl={qrBlobUrl}
+          fileName={`cartao-inscricao-${actividade.id}.png`}
+        />
 
-        <div className="flex flex-col sm:flex-row gap-2 mt-4">
-          <a
-            href={qrBlobUrl || undefined}
-            download={`inscricao-actividade-${actividade.id}.png`}
-            className={`flex-1 px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors text-center ${
-              qrBlobUrl ? "" : "pointer-events-none opacity-50"
-            }`}
+        <div className="flex flex-col sm:flex-row gap-2 mt-4 print:hidden">
+          <button
+            type="button"
+            onClick={() => cartaoRef.current?.download()}
+            className="flex-1 px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors text-center"
           >
-            Baixar PNG
-          </a>
+            Descarregar cartão
+          </button>
           <button
             type="button"
             onClick={onClose}

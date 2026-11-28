@@ -28,12 +28,13 @@ import {
   GiPrayer, 
   
 } from "react-icons/gi";
-import QRCode from 'qrcode';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { LiaQrcodeSolid } from "react-icons/lia";
 import { apiFetch } from "../../utils/api.js";
 import { StatusIncritos } from "../../types/api";
 import type { ActividadeSummary, InscritosData, PageResponse } from "../../types/api";
+import { CartaoInscricao } from "../../components/inscricao/CartaoInscricao";
+import type { CartaoInscricaoHandle } from "../../components/inscricao/CartaoInscricao";
 
 type Inscricao = InscritosData;
 type Actividade = Pick<ActividadeSummary, "id" | "titulo" | "capacidade" | "inscritos" | "dataEvento">;
@@ -116,22 +117,16 @@ const LeitorQRCode = ({ onScan, onClose }: { onScan: (data: string) => void; onC
   );
 };
 
-// Componente de Gerador QR Code
+// Componente de Gerador do Cartão de Inscrição (com QR)
 const GerarQRCode = ({ inscricao, onClose }: { inscricao: Inscricao; onClose: () => void }) => {
-  const [qrDataUrl, setQrDataUrl] = useState('');
+  const cartaoRef = useRef<CartaoInscricaoHandle>(null);
 
-  useEffect(() => {
-    // Dados a serem codificados no QR
-    const qrData = JSON.stringify({
-      Id: inscricao.id,
-      eventoId: inscricao.actividadeId,
-      dataEvento: inscricao.actividadeData
-    });
-
-    QRCode.toDataURL(qrData, { width: 300 }, (err, url) => {
-      if (!err) setQrDataUrl(url);
-    });
-  }, [inscricao]);
+  // Payload mantido igual ao usado no check-in (Id / eventoId / dataEvento).
+  const qrPayload = useMemo(() => JSON.stringify({
+    Id: inscricao.id,
+    eventoId: inscricao.actividadeId,
+    dataEvento: inscricao.actividadeData
+  }), [inscricao.id, inscricao.actividadeId, inscricao.actividadeData]);
 
   return (
     <motion.div
@@ -145,42 +140,41 @@ const GerarQRCode = ({ inscricao, onClose }: { inscricao: Inscricao; onClose: ()
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
+        className="bg-transparent max-w-lg w-full max-h-[92vh] overflow-y-auto rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold flex items-center gap-2">
-            <LiaQrcodeSolid className="text-primary-500" />
-            QR Code da Inscrição
+        <div className="flex items-center justify-between mb-3 rounded-xl bg-gray-900 px-4 py-3 print:hidden">
+          <h3 className="text-lg font-bold flex items-center gap-2 text-white">
+            <LiaQrcodeSolid className="text-primary-400" />
+            Cartão de Inscrição
           </h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+          <button onClick={onClose} className="p-1.5 text-gray-300 hover:bg-white/10 hover:text-white rounded-lg">
             <FiX size={20} />
           </button>
         </div>
 
-        <div className="text-center mb-4">
-          <p className="font-semibold">{inscricao.usuarioNome}</p>
-          <p className="text-sm text-gray-500">{inscricao.actividadeTitulo}</p>
-          <p className="text-xs text-gray-400">
-            {new Date(inscricao.actividadeData).toLocaleDateString('pt-BR')}
-          </p>
-        </div>
+        <CartaoInscricao
+          ref={cartaoRef}
+          inscricaoId={inscricao.id}
+          titulo={inscricao.actividadeTitulo}
+          tema={inscricao.actividadeTema}
+          dataEvento={inscricao.actividadeData}
+          nome={inscricao.usuarioNome}
+          email={inscricao.usuarioEmail}
+          telefone={inscricao.usuarioTelefone}
+          status={inscricao.status}
+          qrPayload={qrPayload}
+          fileName={`cartao-inscricao-${inscricao.id}.png`}
+        />
 
-        {qrDataUrl && (
-          <div className="bg-gray-50 p-4 rounded-xl mb-4">
-            <img src={qrDataUrl} alt="QR Code" className="w-full max-w-[200px] mx-auto" />
-          </div>
-        )}
-
-        <div className="flex gap-3">
-          <a
-            href={qrDataUrl}
-            download={`inscricao-${inscricao.id}.png`}
+        <div className="flex gap-3 mt-4 print:hidden">
+          <button
+            onClick={() => cartaoRef.current?.download()}
             className="flex-1 px-4 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 flex items-center justify-center gap-2"
           >
             <FiDownload size={18} />
-            Download
-          </a>
+            Descarregar cartão
+          </button>
           <button
             onClick={() => window.print()}
             className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 flex items-center justify-center gap-2"

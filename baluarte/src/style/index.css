@@ -435,6 +435,25 @@
   body {
     font-size: 12pt;
   }
+
+  /* Ao imprimir um cartão de inscrição, isola apenas o cartão. */
+  body:has(.cartao-inscricao) * {
+    visibility: hidden !important;
+  }
+
+  body:has(.cartao-inscricao) .cartao-inscricao,
+  body:has(.cartao-inscricao) .cartao-inscricao * {
+    visibility: visible !important;
+  }
+
+  body:has(.cartao-inscricao) .cartao-inscricao {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
 }
 
 /* Suporte para modo escuro (se quiser implementar futuramente) */
