@@ -28,7 +28,7 @@ public class AuthCookies {
             @Value("${app.auth-cookie.same-site:Lax}") String sameSite,
             @Value("${jwt.expiration-ms:86400000}") long accessMaxAgeMs,
             @Value("${jwt.refresh-max-age-ms:604800000}") long refreshMaxAgeMs,
-            @Value("${app.cors.allowed-origins:http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:5500,http://localhost:5500}") String allowedOrigins) {
+            @Value("${app.cors.allowed-origins:http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:5500,http://localhost:5500}") String allowedOrigins) {
         this.secure = secure;
         this.sameSite = sameSite;
         this.accessMaxAgeMs = accessMaxAgeMs;

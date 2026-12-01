@@ -45,6 +45,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         "/auth/register",
         "/auth/google",
         "/auth/refresh",
+        "/auth/recuperar_password",
+        "/auth/redefinir_password",
         "/public/inscritos",
         "/public/mensagem",
         "/health",

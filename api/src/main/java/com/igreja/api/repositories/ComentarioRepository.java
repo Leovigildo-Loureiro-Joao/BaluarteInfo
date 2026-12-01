@@ -12,6 +12,7 @@ import com.igreja.api.models.ActividadeModel;
 import com.igreja.api.models.ComentarioModel;
 import com.igreja.api.models.UserModel;
 import java.util.List;
+import java.util.Collection;
 import java.time.LocalDate;
 
 
@@ -30,6 +31,14 @@ public interface ComentarioRepository extends JpaRepository<ComentarioModel,Inte
     Page<ComentarioModel> findAllByParentIsNullAndAnaliseOrderByDataPublicacaoDesc(boolean analise, Pageable pageable);
     Page<ComentarioModel> findAllByParentIsNullAndStatusAndAnaliseOrderByDataPublicacaoDesc(ComentarioStatus status, boolean analise, Pageable pageable);
     Page<ComentarioModel> findByUserOrderByDataPublicacaoDesc(UserModel user, Pageable pageable);
+
+    @Query("""
+        select new com.igreja.api.repositories.ComentarioCount(c.parent.id, count(c))
+        from ComentarioModel c
+        where c.parent.id in :parentIds
+        group by c.parent.id
+    """)
+    List<ComentarioCount> countRepliesByParentIds(@Param("parentIds") Collection<Integer> parentIds);
 
     @Query("""
         SELECT new com.igreja.api.dto.comentario.ComentarioResult(

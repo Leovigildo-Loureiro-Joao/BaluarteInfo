@@ -35,7 +35,7 @@ import com.igreja.api.services.MidiaService;
 
 @WebMvcTest(MidiaController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, AuthenticationPrincipalTestConfiguration.class})
 @ContextConfiguration(classes = {MidiaController.class, GlobalExceptionHandler.class})
 class MidiaControllerTest {
 

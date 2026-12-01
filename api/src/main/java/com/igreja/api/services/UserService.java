@@ -10,6 +10,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.igreja.api.dto.admin.AdminProfileDto;
 import com.igreja.api.dto.user.UserAdminUpdateDto;
@@ -44,6 +47,24 @@ public class UserService implements UserDetailsService{
     public UserModel loadUserByEmail(String username) {
         UserModel user=userRepository.findByEmail(username).orElseThrow(()->new UsernameNotFoundException("User not found"));
         return user;
+    }
+
+    public java.util.Optional<UserModel> findByGoogleSubject(String subject) {
+        return userRepository.findByGoogleSubject(subject);
+    }
+
+    @Transactional
+    public UserModel linkGoogleSubject(String username, String subject) {
+        UserModel user = loadUserByEmail(username);
+        UserModel existingOwner = userRepository.findByGoogleSubject(subject).orElse(null);
+        if (existingOwner != null && !existingOwner.getId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta conta Google já está associada a outro utilizador.");
+        }
+        if (user.getGoogleSubject() != null && !user.getGoogleSubject().equals(subject)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A conta já tem outra conta Google associada.");
+        }
+        user.setGoogleSubject(subject);
+        return userRepository.save(user);
     }
 
     public String[] Roles(UserModel user){

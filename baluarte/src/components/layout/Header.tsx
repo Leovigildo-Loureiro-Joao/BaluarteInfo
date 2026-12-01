@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FiMail, FiMenu, FiX, FiLogIn } from "react-icons/fi";
 import { icone, perfil } from "../../assets/Assets";
 import Navbar from "./NavBar";
-import { getAuthToken, getStoredUser } from "../../utils/auth.js";
+import { getAuthToken, getStoredUser } from "../../utils/auth";
 
 type HeaderProps = {
   onOpenMensagens?: () => void;

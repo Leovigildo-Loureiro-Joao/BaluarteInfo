@@ -39,7 +39,7 @@ import com.igreja.api.services.AdminAuditLogService;
 
 @WebMvcTest(ActividadeController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, AuthenticationPrincipalTestConfiguration.class})
 @ContextConfiguration(classes = {ActividadeController.class, GlobalExceptionHandler.class})
 class ActividadeControllerTest {
 

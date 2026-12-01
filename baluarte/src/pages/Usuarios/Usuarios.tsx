@@ -34,7 +34,7 @@ import {
   GiChurch,
   GiPrayer 
 } from "react-icons/gi";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import { UserStatus } from "../../types/api";
 import type { UserData } from "../../types/api";
 

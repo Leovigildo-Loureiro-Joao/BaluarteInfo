@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { FiImage, FiSave, FiUpload } from "react-icons/fi";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import type { SalvacaoDto } from "../../types/api";
 import { ArtigoType, AudioType, VideoType } from "../../types/api";
 

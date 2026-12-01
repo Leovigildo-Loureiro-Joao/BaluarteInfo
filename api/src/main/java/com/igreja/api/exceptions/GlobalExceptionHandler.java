@@ -72,7 +72,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
             DataIntegrityViolationException exception,
             HttpServletRequest request) {
-        log.warn("Data integrity violation on {} {}", request.getMethod(), request.getRequestURI(), exception);
+        log.warn("Data integrity violation on {} {} ({})",
+                request.getMethod(), request.getRequestURI(), exception.getClass().getSimpleName());
         return buildResponse(
                 HttpStatus.CONFLICT,
                 "Conflito",
@@ -87,9 +88,14 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
         HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
         String reason = exception.getReason();
-        String message = reason == null || reason.isBlank()
-                ? "O pedido não pôde ser concluído."
-                : reason;
+        String message;
+        if (status.is5xxServerError()) {
+            message = "O serviço não está disponível. Tente novamente.";
+        } else {
+            message = reason == null || reason.isBlank()
+                    ? "O pedido não pôde ser concluído."
+                    : reason;
+        }
         return buildResponse(
                 status,
                 status.getReasonPhrase(),
@@ -98,13 +104,9 @@ public class GlobalExceptionHandler {
                 List.of());
     }
 
-    @ExceptionHandler({
-            IllegalArgumentException.class,
-            NoSuchElementException.class,
-            DateTimeParseException.class
-    })
-    public ResponseEntity<ApiErrorResponse> handleBadRequest(
-            RuntimeException exception,
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingResource(
+            NoSuchElementException exception,
             HttpServletRequest request) {
         String message = exception.getMessage();
         return buildResponse(
@@ -113,6 +115,21 @@ public class GlobalExceptionHandler {
                 message == null || message.isBlank()
                         ? "O pedido enviado é inválido."
                         : message,
+                request,
+                List.of());
+    }
+
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            DateTimeParseException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleBadRequest(
+            RuntimeException exception,
+            HttpServletRequest request) {
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Requisição inválida",
+                "O pedido enviado é inválido.",
                 request,
                 List.of());
     }
@@ -221,4 +238,5 @@ public class GlobalExceptionHandler {
                 ? fallback
                 : exception.getMessage();
     }
+
 }

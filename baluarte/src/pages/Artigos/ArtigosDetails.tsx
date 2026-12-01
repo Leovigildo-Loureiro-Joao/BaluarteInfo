@@ -21,8 +21,8 @@ import {
   GiOpenBook 
 } from "react-icons/gi";
 import { LiaCrossSolid } from "react-icons/lia";
-import { apiFetch } from "../../utils/api.js";
-import { getAuthToken, getStoredUser } from "../../utils/auth.js";
+import { apiFetch } from "../../utils/api";
+import { getAuthToken, getStoredUser } from "../../utils/auth";
 import rectangleImage from "../../assets/rectangle.jpg";
 
 const PREVIEW_PAGES = 3;

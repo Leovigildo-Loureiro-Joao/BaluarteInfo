@@ -26,6 +26,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.igreja.api.dto.comentario.ComentarioResult;
 import com.igreja.api.dto.midia.ConnectMidiaDto;
@@ -97,6 +98,7 @@ public class MidiaService {
         return midiaRepository.save(midia);
     }
 
+       @Transactional
        public Object addMidia(MidiaActividadeV actividadeDto) throws InterruptedException, ExecutionException, TimeoutException, UnsupportedAudioFileException, IOException {
         ActividadeModel actividadeModel= actividadeRepository.findById(actividadeDto.id()).orElseThrow();
         MidiaModel midiaModel=save(new MidiaDto(actividadeDto.titulo(),"--/--/--",null,actividadeDto.img(),actividadeDto.type(), null));    
@@ -107,6 +109,7 @@ public class MidiaService {
     
     }
 
+    @Transactional
     public Object addMidia(MidiaActividade actividadeDto) throws InterruptedException, ExecutionException, TimeoutException, UnsupportedAudioFileException, IOException {
         ActividadeModel actividadeModel= actividadeRepository.findById(actividadeDto.id()).orElseThrow();
         MidiaModel midiaModel=save(new MidiaFile(actividadeDto.titulo(),"--/--/--",null,null,actividadeDto.img(),actividadeDto.type(),null ,null));    
@@ -516,6 +519,7 @@ public class MidiaService {
                 result.getTotalElements(), result.getTotalPages());
     }
 
+    @Transactional
     public String ConnectActividade(ConnectMidiaDto connect) {
         ActividadeModel actividadeModel= actividadeRepository.findById(connect.actividade()).orElseThrow();
         MidiaModel midiaModel= midiaRepository.findById(connect.midia()).orElseThrow();

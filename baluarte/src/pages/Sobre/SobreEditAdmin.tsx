@@ -30,7 +30,7 @@ import {
   GiSecretBook
 } from "react-icons/gi";
 import { LiaBibleSolid } from "react-icons/lia";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import type { SobreDto } from "../../types/api";
 
 // Tipos para cada seção

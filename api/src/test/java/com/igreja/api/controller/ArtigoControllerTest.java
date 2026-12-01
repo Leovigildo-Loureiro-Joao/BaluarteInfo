@@ -40,7 +40,7 @@ import com.igreja.api.services.ArtigoService;
 
 @WebMvcTest(ArtigoController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, AuthenticationPrincipalTestConfiguration.class})
 @ContextConfiguration(classes = {ArtigoController.class, GlobalExceptionHandler.class})
 class ArtigoControllerTest {
 

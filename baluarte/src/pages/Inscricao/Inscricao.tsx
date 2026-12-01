@@ -30,7 +30,7 @@ import {
 } from "react-icons/gi";
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { LiaQrcodeSolid } from "react-icons/lia";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import { StatusIncritos } from "../../types/api";
 import type { ActividadeSummary, InscritosData, PageResponse } from "../../types/api";
 import { CartaoInscricao } from "../../components/inscricao/CartaoInscricao";

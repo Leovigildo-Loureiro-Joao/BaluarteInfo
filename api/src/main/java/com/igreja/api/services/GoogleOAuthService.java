@@ -49,15 +49,15 @@ public class GoogleOAuthService {
             }
 
             String email = String.valueOf(payload.getOrDefault("email", ""));
-            if (email.isBlank()) {
+            String subject = String.valueOf(payload.getOrDefault("sub", ""));
+            boolean emailVerificado = Boolean.parseBoolean(String.valueOf(payload.getOrDefault("email_verified", "false")));
+            if (email.isBlank() || subject.isBlank() || !emailVerificado) {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token Google inválido.");
             }
 
             String nome = String.valueOf(payload.getOrDefault("name", email));
             String foto = String.valueOf(payload.getOrDefault("picture", ""));
-            boolean emailVerificado = Boolean.parseBoolean(String.valueOf(payload.getOrDefault("email_verified", "false")));
-
-            return new GoogleTokenInfo(email, nome, foto, emailVerificado);
+            return new GoogleTokenInfo(subject, email, nome, foto, emailVerificado);
         } catch (HttpClientErrorException ex) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token Google inválido.");
         } catch (RestClientException ex) {

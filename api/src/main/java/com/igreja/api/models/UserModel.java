@@ -46,6 +46,8 @@ public class UserModel implements UserDetails{
     @NotNull
     @Column(unique = true)
     private String email;
+    @Column(name = "google_subject", unique = true, length = 255)
+    private String googleSubject;
     @NotNull
     @JsonIgnore
     private String password;

@@ -23,9 +23,9 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { LiaBibleSolid } from "react-icons/lia";
 import { ComentarioAdminData, ComentarioStatus, ComentarioType, PageResponse } from "../../types/api";
-import { apiFetch } from "../../utils/api.js";
-import { ModalComentarioDetalhe } from "../../components/comentarios/ComentarioEditar.js";
-import { ComentarioCard } from "../../components/comentarios/ComentarioCard.js";
+import { apiFetch } from "../../utils/api";
+import { ModalComentarioDetalhe } from "../../components/comentarios/ComentarioEditar";
+import { ComentarioCard } from "../../components/comentarios/ComentarioCard";
 
 
 export const ComentariosPage = () => {

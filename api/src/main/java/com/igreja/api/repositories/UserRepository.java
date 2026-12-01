@@ -13,6 +13,9 @@ import com.igreja.api.enums.UserStatus;
 public interface UserRepository extends JpaRepository<UserModel, Long> {
 
     Optional<UserModel> findByEmail(String email);
+    Optional<UserModel> findByEmailIgnoreCase(String email);
+
+    Optional<UserModel> findByGoogleSubject(String googleSubject);
 
     long countByDataCadastroBefore(LocalDateTime data);
 

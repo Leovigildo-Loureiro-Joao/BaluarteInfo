@@ -49,6 +49,7 @@ import com.igreja.api.services.GoogleOAuthService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.EmailSenderService;
 import com.igreja.api.services.SessionService;
+import com.igreja.api.services.PasswordRecoveryService;
 import com.igreja.api.services.UserService;
 import com.igreja.api.services.UserDownloadService;
 
@@ -105,6 +106,9 @@ class UserControllerSecurityTest {
 
     @MockitoBean
     private SessionService sessionService;
+
+    @MockitoBean
+    private PasswordRecoveryService passwordRecoveryService;
 
     @Test
     void shouldLoginSuccessfully() throws Exception {

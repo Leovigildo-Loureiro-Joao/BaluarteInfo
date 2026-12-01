@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { getAuthToken, hasRole } from '../../utils/auth.js';
+import { getAuthToken, hasRole } from '../../utils/auth';
 
 const RequireAdmin = ({ children }) => {
   const location = useLocation();

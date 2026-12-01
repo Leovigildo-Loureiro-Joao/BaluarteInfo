@@ -22,10 +22,10 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ModalResposta } from "../../components/mensagem/ModalMensagemResposta";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import { MensagemData, MensagemRecord, MensagemType, PageResponse, StatusMensage } from "../../types/api";
-import { MensagemCard } from "../../components/mensagem/MensagemCardAdmin.js";
-import { StatsCard } from "../../components/mensagem/StatsMensagem.js";
+import { MensagemCard } from "../../components/mensagem/MensagemCardAdmin";
+import { StatsCard } from "../../components/mensagem/StatsMensagem";
 
 
 // Componente Principal

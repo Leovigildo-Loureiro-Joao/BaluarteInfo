@@ -30,7 +30,7 @@ import { LiaBibleSolid, LiaCrossSolid } from "react-icons/lia";
 import  ModalArtigo  from "../../components/artigos/ModalArtigo";
 import { ArtigoCard } from "../../components/artigos/CardArtigoAdmin";
 import { ArtigoDetail, ArtigoType as ApiArtigoType } from "../../types/api";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 
 type ArtigoType = ApiArtigoType;
 

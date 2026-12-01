@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiHeadphones, FiPlayCircle } from "react-icons/fi";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import type { MidiaProjection, PageResponse, SalvacaoDto } from "../../types/api";
 
 type ArtigoApi = {

@@ -2,9 +2,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { icone } from '../../assets/Assets';
 import { useCallback, useState } from 'react';
-import { apiFetch } from '../../utils/api.js';
-import { setAuthSession } from '../../utils/auth.js';
-import GoogleAuthButton from '../../components/auth/GoogleAuthButton.jsx';
+import { apiFetch } from '../../utils/api';
+import { setAuthSession } from '../../utils/auth';
+import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 
 export default function Login() {
   const navigate = useNavigate();

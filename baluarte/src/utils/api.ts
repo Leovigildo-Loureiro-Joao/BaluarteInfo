@@ -1,4 +1,4 @@
-﻿import { clearAuthSession, getAuthToken } from './auth.js';
+import { clearAuthSession, getAuthToken } from './auth';
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 const REFRESH_PATH = '/auth/refresh';

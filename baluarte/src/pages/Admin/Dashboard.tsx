@@ -39,8 +39,8 @@ import {
   ResponsiveContainer,
   Sector
 } from 'recharts';
-import { apiFetch } from "../../utils/api.js";
-import { getStoredUser } from "../../utils/auth.js";
+import { apiFetch } from "../../utils/api";
+import { getStoredUser } from "../../utils/auth";
 import { AdminAuditLogDto, AdminAuditType, AdminDashboardCharts, AdminDashboardStats, DashboardConteudoSlice, DashboardCrescimentoPoint, DashboardEngajamentoPoint, DashboardVisitasPoint, PageResponse } from "../../types/api";
 
 // Componente exibido quando não há dados reais para o período.

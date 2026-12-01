@@ -17,6 +17,7 @@ import java.util.Set;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -578,6 +579,7 @@ public class ConfigService {
         return new AdminConfigDto(dashboard, messages, inscricoes, activities, homeCarousel());
     }
 
+    @Transactional
     public AdminConfigDto updateAdminConfig(AdminConfigDto dto) {
         if (dto != null) {
             if (dto.dashboard() != null) {

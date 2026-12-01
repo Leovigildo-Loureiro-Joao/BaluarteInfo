@@ -1,4 +1,4 @@
-﻿const AUTH_TOKEN_KEY = 'auth_token';
+const AUTH_TOKEN_KEY = 'auth_token';
 const AUTH_USER_KEY = 'auth_user';
 const AUTH_ROLE_KEY = 'user_role';
 

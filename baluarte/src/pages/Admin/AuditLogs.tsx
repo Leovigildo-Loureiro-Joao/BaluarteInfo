@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import { AdminAuditLogDto, AdminAuditType, PageResponse } from "../../types/api";
 
 const fmtData = (iso: string) => {

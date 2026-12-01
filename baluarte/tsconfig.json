@@ -2,12 +2,16 @@
   "compilerOptions": {
     "target": "ES2021",
     "useDefineForClassFields": true,
-    "lib": ["DOM", "DOM.Iterable", "ES2021"],
-    "allowJs": true,
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2021"
+    ],
+    "allowJs": false,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "allowImportingTsExtensions":true,
+    "allowImportingTsExtensions": true,
     "strict": false,
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
@@ -16,8 +20,13 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["vite/client"]
+    "types": [
+      "vite/client"
+    ]
   },
-  "include": ["src", "vite.config.ts", "vite.config.js"],
+  "include": [
+    "src",
+    "vite.config.ts"
+  ],
   "references": []
 }

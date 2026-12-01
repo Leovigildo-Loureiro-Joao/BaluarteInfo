@@ -1,6 +1,8 @@
 package com.igreja.api.services;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -34,6 +36,7 @@ import com.igreja.api.repositories.ComentarioRepository;
 import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.utils.AvatarUtils;
+import com.igreja.api.utils.ComentarioQueryCounts;
 import com.igreja.api.utils.PageableLimits;
 
 import jakarta.validation.Valid;
@@ -137,8 +140,9 @@ public class ComentarioService {
 
     public Page<ComentarioResult> page(int page, int size) {
         Pageable pageable = PageableLimits.of(page, size, Sort.by("dataPublicacao").descending());
-        return comentarioRepository.findAllByParentIsNullOrderByDataPublicacaoDesc(pageable)
-                .map(this::toResult);
+        Page<ComentarioModel> result = comentarioRepository.findAllByParentIsNullOrderByDataPublicacaoDesc(pageable);
+        Map<Integer, Integer> likes = ComentarioQueryCounts.likes(result.getContent(), comentarioLikeRepository);
+        return result.map(model -> toResult(model, likes.getOrDefault(model.getId(), 0)));
     }
 
     public Page<ComentarioAdminData> pageAdmin(int page, int size, ComentarioStatus status, Boolean analise) {
@@ -155,7 +159,12 @@ public class ComentarioService {
         } else {
             result = comentarioRepository.findAllByParentIsNullOrderByDataPublicacaoDesc(pageable);
         }
-        return result.map(this::toAdminData);
+        Map<Integer, Integer> likes = ComentarioQueryCounts.likes(result.getContent(), comentarioLikeRepository);
+        Map<Integer, Integer> replies = ComentarioQueryCounts.replies(result.getContent(), comentarioRepository);
+        return result.map(model -> toAdminData(
+                model,
+                likes.getOrDefault(model.getId(), 0),
+                replies.getOrDefault(model.getId(), 0)));
     }
 
     public UserModel findAdminEmail(String email){
@@ -191,17 +200,19 @@ public class ComentarioService {
 
     public java.util.List<ComentarioAdminData> respostasAdmin(int comentarioId) {
         ComentarioModel parent = findByid(comentarioId);
-        return comentarioRepository.findByParentOrderByDataPublicacaoAsc(parent)
-                .stream()
-                .map(this::toAdminData)
+        List<ComentarioModel> comments = comentarioRepository.findByParentOrderByDataPublicacaoAsc(parent);
+        Map<Integer, Integer> likes = ComentarioQueryCounts.likes(comments, comentarioLikeRepository);
+        return comments.stream()
+                .map(model -> toAdminData(model, likes.getOrDefault(model.getId(), 0), 0))
                 .toList();
     }
 
     public java.util.List<ComentarioResult> respostasPublicas(int comentarioId) {
         ComentarioModel parent = findByid(comentarioId);
-        return comentarioRepository.findByParentOrderByDataPublicacaoAsc(parent)
-                .stream()
-                .map(this::toResult)
+        List<ComentarioModel> comments = comentarioRepository.findByParentOrderByDataPublicacaoAsc(parent);
+        Map<Integer, Integer> likes = ComentarioQueryCounts.likes(comments, comentarioLikeRepository);
+        return comments.stream()
+                .map(model -> toResult(model, likes.getOrDefault(model.getId(), 0)))
                 .toList();
     }
 
@@ -209,11 +220,16 @@ public class ComentarioService {
         UserModel user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Este user mão existe verifique se o email esta correto"));
         Pageable pageable = PageableLimits.of(page, size, Sort.by("dataPublicacao").descending());
-        return comentarioRepository.findByUserOrderByDataPublicacaoDesc(user, pageable)
-                .map(this::toUserData);
+        Page<ComentarioModel> result = comentarioRepository.findByUserOrderByDataPublicacaoDesc(user, pageable);
+        Map<Integer, Integer> likes = ComentarioQueryCounts.likes(result.getContent(), comentarioLikeRepository);
+        return result.map(model -> toUserData(model, likes.getOrDefault(model.getId(), 0)));
     }
 
     private ComentarioResult toResult(ComentarioModel model) {
+        return toResult(model, (int) comentarioLikeRepository.countByComentario(model));
+    }
+
+    private ComentarioResult toResult(ComentarioModel model, int likes) {
         UserModel user = model.getUser();
         return new ComentarioResult(
                 model.getId(),
@@ -222,10 +238,16 @@ public class ComentarioService {
                 model.getDescricao(),
                 model.isAnalise(),
                 model.getDataPublicacao(),
-                (int) comentarioLikeRepository.countByComentario(model));
+                likes);
     }
 
     private ComentarioAdminData toAdminData(ComentarioModel model) {
+        int respostas = model.getParent() == null ? (int) comentarioRepository.countByParent(model) : 0;
+        int likes = (int) comentarioLikeRepository.countByComentario(model);
+        return toAdminData(model, likes, respostas);
+    }
+
+    private ComentarioAdminData toAdminData(ComentarioModel model, int likes, int respostas) {
         ComentarioType seccao = null;
         int seccaoId = 0;
         String seccaoTitulo = "";
@@ -245,7 +267,6 @@ public class ComentarioService {
 
         UserModel user = model.getUser();
         Integer parentId = model.getParent() == null ? null : model.getParent().getId();
-        int respostas = model.getParent() == null ? (int) comentarioRepository.countByParent(model) : 0;
         return new ComentarioAdminData(
                 model.getId(),
                 seccao,
@@ -257,7 +278,7 @@ public class ComentarioService {
                 user == null ? "" : AvatarUtils.resolveAvatar(user.getImg(), user.getEmail(), user.getNome()),
                 model.getDescricao(),
                 model.getDataPublicacao(),
-                (int) comentarioLikeRepository.countByComentario(model),
+                likes,
                 parentId,
                 model.getStatus(),
                 model.getDenuncias(),
@@ -265,6 +286,10 @@ public class ComentarioService {
     }
 
     private UserComentarioData toUserData(ComentarioModel model) {
+        return toUserData(model, (int) comentarioLikeRepository.countByComentario(model));
+    }
+
+    private UserComentarioData toUserData(ComentarioModel model, int likes) {
         ComentarioType seccao = null;
         int seccaoId = 0;
         String seccaoTitulo = "";
@@ -288,7 +313,7 @@ public class ComentarioService {
                 seccaoTitulo,
                 model.getDescricao(),
                 model.getDataPublicacao(),
-                (int) comentarioLikeRepository.countByComentario(model),
+                likes,
                 model.getStatus());
     }
 

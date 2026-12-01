@@ -2,8 +2,8 @@
 import { Link } from 'react-router-dom';
 import { icone } from '../../assets/Assets';
 import { useCallback, useState } from 'react';
-import { apiFetch } from '../../utils/api.js';
-import GoogleAuthButton from '../../components/auth/GoogleAuthButton.jsx';
+import { apiFetch } from '../../utils/api';
+import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 
 export default function Register() {
   const [form, setForm] = useState({ nome: '', email: '', telefone: '', password: '' });

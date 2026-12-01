@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.server.ResponseStatusException;
 
 class GlobalExceptionHandlerTest {
 
@@ -46,5 +48,17 @@ class GlobalExceptionHandlerTest {
 
         assertEquals(400, response.getStatusCode().value());
         assertFalse(response.getBody().message().contains("private implementation detail"));
+    }
+
+    @Test
+    void serverStatusDoesNotExposeUpstreamReason() {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/integration");
+
+        var response = handler.handleResponseStatus(
+                new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "private upstream detail"),
+                request);
+
+        assertEquals(503, response.getStatusCode().value());
+        assertFalse(response.getBody().message().contains("private upstream detail"));
     }
 }

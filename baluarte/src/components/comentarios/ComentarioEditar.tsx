@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useEffect, useState } from "react";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 
 export const ModalComentarioDetalhe = ({ 
   comentario, 

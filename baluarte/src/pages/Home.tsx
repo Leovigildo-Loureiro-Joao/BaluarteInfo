@@ -34,7 +34,7 @@ import bottomSvg from "../assets/bottom.svg";
 import { BsFillDiamondFill } from "react-icons/bs";
 import { ImageThumbnails } from "../components/actividades/ImageCarrousel";
 import { fadeInUp, staggerContainer } from "../utils/animation";
-import { apiFetch } from "../utils/api.js";
+import { apiFetch } from "../utils/api";
 
 type HomeCarouselItem = {
   id?: number;

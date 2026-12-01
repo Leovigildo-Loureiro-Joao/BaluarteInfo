@@ -30,7 +30,7 @@ import com.igreja.api.services.UserService;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    @Value("${app.cors.allowed-origins:http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:5500,http://localhost:5500}")
+    @Value("${app.cors.allowed-origins:http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:5500,http://localhost:5500}")
     private String allowedOrigins;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -69,7 +69,8 @@ public class SecurityConfig {
                 .requestMatchers("/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
                 .requestMatchers("/user/inscritos/auntenticar").hasRole("ADMIN")
-                .requestMatchers("/auth/login", "/auth/register", "/auth/google", "/auth/refresh").permitAll()
+                .requestMatchers("/auth/login", "/auth/register", "/auth/google", "/auth/refresh",
+                        "/auth/recuperar_password", "/auth/redefinir_password").permitAll()
                 .requestMatchers("/public/inscritos/**").permitAll()
                 .requestMatchers("/public/mensagem/**").permitAll()
                 .requestMatchers("/public/sobre").permitAll()

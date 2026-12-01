@@ -26,8 +26,8 @@ import {
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { LiaQrcodeSolid } from "react-icons/lia";
-import { apiFetch } from "../../utils/api.js";
-import { clearAuthSession } from "../../utils/auth.js";
+import { apiFetch } from "../../utils/api";
+import { clearAuthSession } from "../../utils/auth";
 import type { AdminAuditLogDto, AdminAuditType, AdminProfileDto, PageResponse } from "../../types/api";
 import { AdminAuditType as AdminAuditTypeEnum } from "../../types/api";
 import { useNavigate } from "react-router-dom";

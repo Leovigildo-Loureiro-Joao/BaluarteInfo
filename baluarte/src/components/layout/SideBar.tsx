@@ -35,8 +35,8 @@ import {
 } from 'react-icons/gi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { icone } from '../../assets/Assets';
-import { apiFetch } from '../../utils/api.js';
-import { clearAuthSession, getStoredUser } from '../../utils/auth.js';
+import { apiFetch } from '../../utils/api';
+import { clearAuthSession, getStoredUser } from '../../utils/auth';
 import type { AdminProfileDto, NotificacaoRecord, PageResponse, ViewCountResponse } from '../../types/api';
 
 interface NavigationItem {

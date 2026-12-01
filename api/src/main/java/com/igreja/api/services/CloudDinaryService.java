@@ -250,7 +250,8 @@ public class CloudDinaryService {
             try {
                 String publicId = extractPublicId(url);
                 String resourceType = detectResourceType(url);
-                Map result = cloudinary.uploader().destroy(publicId, ObjectUtils.asMap("resource_type", resourceType));
+                Map result = cloudinary.uploader().destroy(publicId,
+                        ObjectUtils.asMap("resource_type", resourceType, "timeout", 120000));
                 Object value = result == null ? null : result.get("result");
                 String status = value == null ? "" : value.toString();
 

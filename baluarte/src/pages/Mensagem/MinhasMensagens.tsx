@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiXCircle } from "react-icons/fi";
-import { apiFetch } from "../../utils/api.js";
+import { apiFetch } from "../../utils/api";
 import { MensagemData, MensagemRecord, MensagemType, PageResponse, StatusMensage } from "../../types/api";
 
 type MinhasMensagensDrawerProps = {

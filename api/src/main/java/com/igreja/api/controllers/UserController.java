@@ -43,7 +43,10 @@ import com.igreja.api.services.ComentarioService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.UserDownloadService;
 import com.igreja.api.services.SessionService;
+import com.igreja.api.services.PasswordRecoveryService;
 import com.igreja.api.components.AuthCookies;
+import com.igreja.api.dto.user.PasswordRecoveryRequest;
+import com.igreja.api.dto.user.PasswordResetRequest;
 
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -75,6 +78,7 @@ public class UserController {
     private final GoogleOAuthService googleOAuthService;
     private final SessionService sessionService;
     private final AuthCookies authCookies;
+    private final PasswordRecoveryService passwordRecoveryService;
 
     public UserController(
             UserService userService,
@@ -87,7 +91,8 @@ public class UserController {
             UserDownloadService userDownloadService,
             GoogleOAuthService googleOAuthService,
             SessionService sessionService,
-            AuthCookies authCookies) {
+            AuthCookies authCookies,
+            PasswordRecoveryService passwordRecoveryService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.passwordEncoder = passwordEncoder;
@@ -99,8 +104,30 @@ public class UserController {
         this.googleOAuthService = googleOAuthService;
         this.sessionService = sessionService;
         this.authCookies = authCookies;
+        this.passwordRecoveryService = passwordRecoveryService;
     }
   
+    @PostMapping("/auth/recuperar_password")
+    public ResponseEntity<?> recuperar(@RequestBody @Valid PasswordRecoveryRequest request) {
+        passwordRecoveryService.requestRecovery(request.email());
+        return ResponseEntity.accepted().body(Map.of(
+                "message", "Se existir uma conta para este email, receberás instruções para recuperar a palavra-passe."));
+    }
+
+    @PostMapping("/auth/redefinir_password")
+    public ResponseEntity<?> redefinirPassword(@RequestBody @Valid PasswordResetRequest request) {
+        passwordRecoveryService.resetPassword(request.token(), request.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/auth/link_google")
+    public ResponseEntity<?> linkGoogle(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody @Valid GoogleAuthDto authDto) {
+        var tokenInfo = googleOAuthService.verify(authDto.credential());
+        UserModel user = userService.linkGoogleSubject(userDetails.getUsername(), tokenInfo.subject());
+        return ResponseEntity.ok(Map.of("googleLinked", true, "email", user.getEmail()));
+    }
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody @Valid UserLoginDto userDto, HttpServletRequest request,
@@ -139,14 +166,20 @@ public class UserController {
     public ResponseEntity<?> loginWithGoogle(@RequestBody @Valid GoogleAuthDto authDto, HttpServletRequest request,
             jakarta.servlet.http.HttpServletResponse response) {
         var tokenInfo = googleOAuthService.verify(authDto.credential());
-        UserModel user;
-
-        try {
-            user = userService.loadUserByEmail(tokenInfo.email());
-        } catch (UsernameNotFoundException ex) {
+        UserModel user = userService.findByGoogleSubject(tokenInfo.subject()).orElse(null);
+        if (user == null) {
+            try {
+                user = userService.loadUserByEmail(tokenInfo.email());
+                if (user.getGoogleSubject() != null && !user.getGoogleSubject().equals(tokenInfo.subject())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Esta conta já está associada a outra conta Google.");
+                }
+                user = userService.linkGoogleSubject(user.getEmail(), tokenInfo.subject());
+            } catch (UsernameNotFoundException ex) {
             UserModel novoUser = new UserModel();
             novoUser.setNome(tokenInfo.nome());
             novoUser.setEmail(tokenInfo.email());
+            novoUser.setGoogleSubject(tokenInfo.subject());
             novoUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
             novoUser.setRoles("USER");
             novoUser.setStatus(UserStatus.PENDENTE);
@@ -156,6 +189,7 @@ public class UserController {
             }
             userService.save(novoUser);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta criada. Aguarde aprovação do administrador.");
+            }
         }
 
         userService.maybeUpdateAvatarFromGoogle(user.getEmail(), tokenInfo.foto());

@@ -140,6 +140,22 @@ public class EmailTemplateService {
     }
 
     /**
+     * Link seguro para redefinição da palavra-passe.
+     */
+    public String passwordRecovery(
+            String nome,
+            String resetLink,
+            long validadeMinutos
+    ) {
+        Context context = new Context();
+        context.setVariable("nome", nome);
+        context.setVariable("resetLink", resetLink);
+        context.setVariable("validadeMinutos", validadeMinutos);
+
+        return render("password-recovery", context);
+    }
+
+    /**
      * Ficha de inscrição (enviada ao inscrito, com anexos PDF/QR).
      */
     public String inscricao(
