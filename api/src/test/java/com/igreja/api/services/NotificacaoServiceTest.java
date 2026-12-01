@@ -2,6 +2,7 @@ package com.igreja.api.services;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -24,6 +25,7 @@ import com.igreja.api.models.ActividadeModel;
 import com.igreja.api.models.ArtigoModel;
 import com.igreja.api.models.MidiaModel;
 import com.igreja.api.models.NotificacaoModel;
+import com.igreja.api.models.UserModel;
 import com.igreja.api.repositories.ArtigosRepository;
 import com.igreja.api.repositories.ComentarioRepository;
 import com.igreja.api.repositories.InscritosRepository;
@@ -48,6 +50,9 @@ class NotificacaoServiceTest {
 
     @Mock
     private EmailSenderService mensagemService;
+
+    @Mock
+    private EmailTemplateService emailTemplateService;
 
     @Mock
     private InscritosRepository inscritosRepository;
@@ -153,8 +158,13 @@ class NotificacaoServiceTest {
     void shouldCreateViewsNotificationForPopularArticle() {
         ArtigoModel artigo = new ArtigoModel();
         artigo.setTitulo("Estudo de Romanos");
+        UserModel user = new UserModel();
+        user.setNome("Admin");
+        user.setEmail("admin@igreja.com");
 
         when(configService.numberValueOrDefault(eq(ConfigType.VisitasLimite), anyDouble())).thenReturn(3d);
+        when(userService.findById(1L)).thenReturn(user);
+        when(emailTemplateService.vistos(anyString(), anyString(), anyLong(), anyString())).thenReturn("<p>Notificação</p>");
         when(artigosRepository.findAll()).thenReturn(List.of(artigo));
         when(midiaRepository.findAll()).thenReturn(List.of());
         when(vistosRepository.countByArtigo(artigo)).thenReturn(3L);

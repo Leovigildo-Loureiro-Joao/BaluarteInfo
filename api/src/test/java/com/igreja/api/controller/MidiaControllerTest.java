@@ -30,6 +30,7 @@ import com.igreja.api.enums.MidiaType;
 import com.igreja.api.enums.VideoType;
 import com.igreja.api.exceptions.GlobalExceptionHandler;
 import com.igreja.api.models.MidiaModel;
+import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.services.MidiaService;
 
 @WebMvcTest(MidiaController.class)
@@ -43,6 +44,9 @@ class MidiaControllerTest {
 
     @MockitoBean
     private MidiaService midiaService;
+
+    @MockitoBean
+    private AdminAuditLogService adminAuditLogService;
 
     @Test
     void shouldCreateVideoMedia() throws Exception {

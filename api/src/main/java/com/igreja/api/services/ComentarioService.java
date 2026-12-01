@@ -34,6 +34,7 @@ import com.igreja.api.repositories.ComentarioRepository;
 import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.utils.AvatarUtils;
+import com.igreja.api.utils.PageableLimits;
 
 import jakarta.validation.Valid;
 
@@ -135,13 +136,13 @@ public class ComentarioService {
     }
 
     public Page<ComentarioResult> page(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("dataPublicacao").descending());
+        Pageable pageable = PageableLimits.of(page, size, Sort.by("dataPublicacao").descending());
         return comentarioRepository.findAllByParentIsNullOrderByDataPublicacaoDesc(pageable)
                 .map(this::toResult);
     }
 
     public Page<ComentarioAdminData> pageAdmin(int page, int size, ComentarioStatus status, Boolean analise) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("dataPublicacao").descending());
+        Pageable pageable = PageableLimits.of(page, size, Sort.by("dataPublicacao").descending());
         Page<ComentarioModel> result;
         if (status != null && analise != null) {
             result = comentarioRepository.findAllByParentIsNullAndStatusAndAnaliseOrderByDataPublicacaoDesc(status,
@@ -207,7 +208,7 @@ public class ComentarioService {
     public Page<UserComentarioData> pageForUser(String email, int page, int size) {
         UserModel user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Este user mão existe verifique se o email esta correto"));
-        Pageable pageable = PageRequest.of(page, size, Sort.by("dataPublicacao").descending());
+        Pageable pageable = PageableLimits.of(page, size, Sort.by("dataPublicacao").descending());
         return comentarioRepository.findByUserOrderByDataPublicacaoDesc(user, pageable)
                 .map(this::toUserData);
     }

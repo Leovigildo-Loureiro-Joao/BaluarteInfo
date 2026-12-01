@@ -30,11 +30,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserService userDetailsService;
     private final JwUtil jwtUtil;
     private final ObjectMapper objectMapper;
+    private final AuthCookies authCookies;
 
-    public JwtAuthenticationFilter(UserService userDetailsService, JwUtil jwtUtil, ObjectMapper objectMapper) {
+    public JwtAuthenticationFilter(UserService userDetailsService, JwUtil jwtUtil, ObjectMapper objectMapper, AuthCookies authCookies) {
         this.userDetailsService = userDetailsService;
         this.jwtUtil = jwtUtil;
         this.objectMapper = objectMapper;
+        this.authCookies = authCookies;
     }
 
     // Rotas que não precisam de autenticação JWT
@@ -65,20 +67,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
+        if (isStateChangingMethod(request.getMethod())
+                && authCookies.hasAuthCookie(request)
+                && !authCookies.isAllowedOrigin(request.getHeader("Origin"))) {
+            writeErrorResponse(response, request, HttpStatus.FORBIDDEN, "Origem inválida",
+                    "A origem da requisição não está autorizada.");
+            return;
+        }
+
         // Ignorar autenticação JWT para rotas públicas
         if (isPublicPath(request, path)) {
             filterChain.doFilter(request, response);
             return;
         }
 
+        String token = authCookies.getAccessToken(request);
         final String authHeader = request.getHeader("Authorization");
+        if ((token == null || token.isBlank()) && authHeader != null && authHeader.startsWith("Bearer ")) {
+            token = authHeader.substring(7);
+        }
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (token == null || token.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
-
-        String token = authHeader.substring(7);
         String username = jwtUtil.extractUsername(token);
 
         if (username == null) {
@@ -131,6 +143,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isStateChangingMethod(String method) {
+        return "POST".equalsIgnoreCase(method)
+                || "PUT".equalsIgnoreCase(method)
+                || "PATCH".equalsIgnoreCase(method)
+                || "DELETE".equalsIgnoreCase(method);
     }
 
     private String statusMessage(UserStatus status) {

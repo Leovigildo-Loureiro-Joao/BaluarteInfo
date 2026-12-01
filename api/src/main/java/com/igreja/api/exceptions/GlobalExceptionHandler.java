@@ -10,11 +10,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -48,15 +52,48 @@ public class GlobalExceptionHandler {
                 details);
     }
 
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleMalformedRequest(
+            Exception exception,
+            HttpServletRequest request) {
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Requisição inválida",
+                "Verifique o formato e os parâmetros do pedido.",
+                request,
+                List.of());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception,
+            HttpServletRequest request) {
+        log.warn("Data integrity violation on {} {}", request.getMethod(), request.getRequestURI(), exception);
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "Conflito",
+                "O pedido não pode ser concluído devido a um conflito com os dados existentes.",
+                request,
+                List.of());
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiErrorResponse> handleResponseStatus(
             ResponseStatusException exception,
             HttpServletRequest request) {
         HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
+        String reason = exception.getReason();
+        String message = reason == null || reason.isBlank()
+                ? "O pedido não pôde ser concluído."
+                : reason;
         return buildResponse(
                 status,
                 status.getReasonPhrase(),
-                exception.getReason(),
+                message,
                 request,
                 List.of());
     }
@@ -69,10 +106,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleBadRequest(
             RuntimeException exception,
             HttpServletRequest request) {
+        String message = exception.getMessage();
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
                 "Requisição inválida",
-                safeMessage(exception, "O pedido enviado é inválido."),
+                message == null || message.isBlank()
+                        ? "O pedido enviado é inválido."
+                        : message,
                 request,
                 List.of());
     }
@@ -99,7 +139,7 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.GATEWAY_TIMEOUT,
                 "Tempo esgotado",
-                safeMessage(exception, "A operação demorou mais do que o esperado."),
+                "A operação demorou mais do que o esperado.",
                 request,
                 List.of());
     }

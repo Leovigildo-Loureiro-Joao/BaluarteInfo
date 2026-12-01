@@ -23,6 +23,7 @@ import com.igreja.api.dto.inscrito.InscritosDto;
 import com.igreja.api.dto.inscrito.InscritosPublicDto;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.services.InscritosService;
+import com.igreja.api.utils.PageableLimits;
 
 import jakarta.validation.Valid;
 
@@ -114,7 +115,7 @@ public class InscritosController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) int actividadeId) {
-        var pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        var pageable = PageableLimits.of(page, size, Sort.by("id").descending());
         var resultado = inscritosService.list(pageable, actividadeId);
         return ResponseEntity.ok(new PageResponse<>(resultado.getContent(), resultado.getNumber(), resultado.getSize(),
                 resultado.getTotalElements(), resultado.getTotalPages()));

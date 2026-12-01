@@ -48,6 +48,7 @@ import com.igreja.api.repositories.ArtigosRepository;
 import com.igreja.api.repositories.ComentarioLikeRepository;
 import com.igreja.api.repositories.VistosRepository;
 import com.igreja.api.utils.AvatarUtils;
+import com.igreja.api.utils.PageableLimits;
 import com.igreja.api.utils.ArtigoHtmlTheme;
 import com.igreja.api.utils.MarkdownLite;
 import com.igreja.api.utils.PdfUtils;
@@ -183,14 +184,12 @@ public class ArtigoService{
   }
   
    public List<ArtigoProjection> AllData(int size, int page) {
-      return  artigoRepository.findAllByOrderByIdDesc(PageRequest.of(page, size)).getContent();
+      return artigoRepository.findAllByOrderByIdDesc(PageableLimits.of(page, size)).getContent();
    }
 
    public PageResponse<ArtigoProjection> page(int page, int size, ArtigoType tipo, String q) {
-      int safePage = Math.max(0, page);
-      int safeSize = size <= 0 ? 10 : Math.min(size, 100);
       String search = (q == null || q.isBlank()) ? "" : q.trim();
-      var pageable = PageRequest.of(safePage, safeSize);
+      var pageable = PageableLimits.of(page, size);
       var result = artigoRepository.search(tipo, search, pageable);
       return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
               result.getTotalElements(), result.getTotalPages());
@@ -246,7 +245,7 @@ public class ArtigoService{
          boolean deleted = DeleteFiles(artigo.getPdf(), artigo.getImg());
          artigoRepository.delete(artigo);
          if (!deleted) {
-            System.out.print("Arquino nao existente");
+            log.warn("Não foram encontrados ficheiros do artigo para apagar (id={}).", id);
          }
          
          return true;

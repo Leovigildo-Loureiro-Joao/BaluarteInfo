@@ -19,6 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import com.igreja.api.controllers.NotificacaoController;
 import com.igreja.api.enums.NotificacaoType;
@@ -42,26 +44,28 @@ class NotificacaoControllerTest {
     void shouldListUnreadNotifications() throws Exception {
         NotificacaoModel notificacao = buildNotification(1, "Lembrete da actividade", false, NotificacaoType.LEMBRETE);
 
-        when(notificacaoService.unread(0,5)).thenReturn(List.of(notificacao));
+        when(notificacaoService.page(true, org.mockito.ArgumentMatchers.any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(notificacao)));
 
         mockMvc.perform(get("/admin/notificacao"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].lido").value(false))
-                .andExpect(jsonPath("$[0].type").value("LEMBRETE"));
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].lido").value(false))
+                .andExpect(jsonPath("$.content[0].type").value("LEMBRETE"));
     }
 
     @Test
     void shouldListAllNotifications() throws Exception {
         NotificacaoModel notificacao = buildNotification(2, "Galeria pendente", true, NotificacaoType.GALERIA);
 
-        when(notificacaoService.all()).thenReturn(List.of(notificacao));
+        when(notificacaoService.page(false, org.mockito.ArgumentMatchers.any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(notificacao)));
 
         mockMvc.perform(get("/admin/notificacao/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(2))
-                .andExpect(jsonPath("$[0].lido").value(true))
-                .andExpect(jsonPath("$[0].type").value("GALERIA"));
+                .andExpect(jsonPath("$.content[0].id").value(2))
+                .andExpect(jsonPath("$.content[0].lido").value(true))
+                .andExpect(jsonPath("$.content[0].type").value("GALERIA"));
     }
 
     @Test

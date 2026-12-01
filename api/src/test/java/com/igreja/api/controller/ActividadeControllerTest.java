@@ -35,6 +35,7 @@ import com.igreja.api.enums.PublicoAlvoType;
 import com.igreja.api.exceptions.GlobalExceptionHandler;
 import com.igreja.api.models.ActividadeModel;
 import com.igreja.api.services.ActividadeService;
+import com.igreja.api.services.AdminAuditLogService;
 
 @WebMvcTest(ActividadeController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -47,6 +48,9 @@ class ActividadeControllerTest {
 
     @MockitoBean
     private ActividadeService actividadeService;
+
+    @MockitoBean
+    private AdminAuditLogService adminAuditLogService;
 
     @Test
     void shouldCreateActivity() throws Exception {
@@ -73,6 +77,7 @@ class ActividadeControllerTest {
                         .param("publicoAlvo", PublicoAlvoType.TODOS.name())
                         .param("duracao", DuracaoActividade.CURTA.name())
                         .param("organizador", "Depto Jovem")
+                        .param("capacidade", "100")
                         .param("dataEvento", LocalDateTime.now().plusDays(5).withNano(0).toString())
                         .param("contactos", "923000111")
                         .with(csrf()))
@@ -99,6 +104,7 @@ class ActividadeControllerTest {
                         .param("publicoAlvo", PublicoAlvoType.TODOS.name())
                         .param("duracao", DuracaoActividade.CURTA.name())
                         .param("organizador", "Depto Jovem")
+                        .param("capacidade", "100")
                         .param("dataEvento", LocalDateTime.now().plusDays(5).withNano(0).toString())
                         .param("contactos", "923-abc")
                         .with(csrf()))

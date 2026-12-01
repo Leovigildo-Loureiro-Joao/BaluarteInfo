@@ -26,6 +26,7 @@ import com.igreja.api.dto.PageResponse;
 import com.igreja.api.exceptions.GlobalExceptionHandler;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.services.ActividadeService;
+import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.UserService;
 import com.igreja.api.components.JwUtil;
@@ -55,6 +56,9 @@ class PublicRoutesSecurityTest {
 
     @MockitoBean
     private ActividadeService actividadeService;
+
+    @MockitoBean
+    private AdminAuditLogService adminAuditLogService;
 
     @MockitoBean
     private InscritosService inscritosService;

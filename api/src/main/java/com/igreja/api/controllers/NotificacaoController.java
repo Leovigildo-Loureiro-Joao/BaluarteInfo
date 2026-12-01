@@ -16,12 +16,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.igreja.api.dto.PageResponse;
 import com.igreja.api.services.NotificacaoService;
+import com.igreja.api.utils.PageableLimits;
 
 import jakarta.mail.MessagingException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 public class NotificacaoController {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificacaoController.class);
     private final NotificacaoService service;
 
     public NotificacaoController(NotificacaoService service) {
@@ -32,7 +36,7 @@ public class NotificacaoController {
     public ResponseEntity<?> unreadNotifications(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var pageable = PageRequest.of(page, size, Sort.by("dataNotificacao").descending());
+        var pageable = PageableLimits.of(page, size, Sort.by("dataNotificacao").descending());
         var result = service.page(true, pageable);
         return ResponseEntity.ok(new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages()));
@@ -42,7 +46,7 @@ public class NotificacaoController {
     public ResponseEntity<?> allNotifications(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var pageable = PageRequest.of(page, size, Sort.by("dataNotificacao").descending());
+        var pageable = PageableLimits.of(page, size, Sort.by("dataNotificacao").descending());
         var result = service.page(false, pageable);
         return ResponseEntity.ok(new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages()));
@@ -67,8 +71,7 @@ public class NotificacaoController {
         try {
             service.test();
         } catch (MessagingException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            log.error("Falha ao executar envio de email de teste.", e);
         }
         return ResponseEntity.ok("oi");
     }

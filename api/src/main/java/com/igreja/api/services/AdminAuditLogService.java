@@ -10,6 +10,7 @@ import com.igreja.api.models.AdminAuditLogModel;
 import com.igreja.api.models.UserModel;
 import com.igreja.api.repositories.AdminAuditLogRepository;
 import com.igreja.api.repositories.UserRepository;
+import com.igreja.api.utils.PageableLimits;
 
 @Service
 public class AdminAuditLogService {
@@ -35,7 +36,7 @@ public class AdminAuditLogService {
 
     public Page<AdminAuditLogDto> pageForUser(String userEmail, int page, int size, AdminAuditType tipo) {
         UserModel user = userRepository.findByEmail(userEmail).orElse(null);
-        var pageable = PageRequest.of(page, size);
+        var pageable = PageableLimits.of(page, size);
         Page<AdminAuditLogModel> result = tipo == null
                 ? auditLogRepository.findByUserOrderByDataDesc(user, pageable)
                 : auditLogRepository.findByUserAndTipoOrderByDataDesc(user, tipo, pageable);

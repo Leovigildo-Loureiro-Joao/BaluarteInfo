@@ -4,9 +4,12 @@ package com.igreja.api.services;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,12 +31,14 @@ import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.NotificacaoRepository;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.repositories.VistosRepository;
+import com.igreja.api.utils.PageableLimits;
 
 import jakarta.mail.MessagingException;
 
 @Service
 public class NotificacaoService {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificacaoService.class);
     private static final int WARNING_MARGIN = 5;
 
     @Value("${app.notificacoes.cleanup.enabled:true}")
@@ -86,7 +91,7 @@ public class NotificacaoService {
 
     public List<NotificacaoModel> unread(int page, int size) {
         return notificacaoRepository
-                .findByLido(false, PageRequest.of(page, size))
+                .findByLido(false, PageableLimits.of(page, size))
                 .getContent();
     }
 
@@ -94,7 +99,7 @@ public class NotificacaoService {
         int deletedCount = 0;
 
         for (NotificacaoModel notificacao : notificacaoRepository
-                .findByLido(true, PageRequest.of(page, size))) {
+                .findByLido(true, PageableLimits.of(page, size))) {
 
             notificacaoRepository.deleteById(notificacao.getId());
             deletedCount++;
@@ -173,8 +178,8 @@ public class NotificacaoService {
                 String assunto = actividadeLabel(actividade);
                 String descricao = "A actividade " + assunto
                         + " já conta com " + inscritos
-                        + " inscritos e está próxima de atingir "
-                        + "o limite de inscrições configurado.";
+                        + " inscritos e está próxima do limite "
+                        + "de inscrições configurado.";
 
                 createNotificationIfAbsent(
                         "LIMITE_INSCRITOS:ACTIVIDADE:" + actividade.getId(),
@@ -204,7 +209,7 @@ public class NotificacaoService {
                                 "dd/MM/yyyy HH:mm"));
 
                 String descricao = "A actividade " + assunto
-                        + " está agendada para " + data
+                        + " vai acontecer em " + data
                         + ". Consulte os detalhes e prepare-se "
                         + "para participar.";
 
@@ -268,7 +273,7 @@ public class NotificacaoService {
                     )
                 );
             } catch (MessagingException e) {
-                e.printStackTrace();
+                log.error("Falha ao enviar notificação de visualizações por email.", e);
             }
             createAbsentNotification(object,descricao);
 
@@ -319,7 +324,7 @@ public class NotificacaoService {
                             )
                     );
                 } catch (MessagingException e) {
-                    e.printStackTrace();
+                    log.error("Falha ao enviar notificação de vídeo por email.", e);
                 }
             });
         });
@@ -346,8 +351,7 @@ public class NotificacaoService {
                             )
                     );
                 } catch (MessagingException e) {
-                    // TODO Auto-generated catch block
-                    e.printStackTrace();
+                    log.error("Falha ao enviar notificação de galeria por email.", e);
                 }
             });
         });
@@ -388,8 +392,7 @@ public class NotificacaoService {
                             )
                     );
                 } catch (MessagingException e) {
-                    // TODO Auto-generated catch block
-                    e.printStackTrace();
+                    log.error("Falha ao enviar notificação de artigo por email.", e);
                 }
             });
         });

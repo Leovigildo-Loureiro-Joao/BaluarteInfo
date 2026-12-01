@@ -19,6 +19,7 @@ import com.igreja.api.enums.UserStatus;
 import com.igreja.api.models.UserModel;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.utils.AvatarUtils;
+import com.igreja.api.utils.PageableLimits;
 
 @Service
 public class UserService implements UserDetailsService{
@@ -56,6 +57,12 @@ public class UserService implements UserDetailsService{
             userDtoDatas.add(toDto(user));
         }
         return userDtoDatas;
+    }
+
+    public List<UserDtoData> findAll(int page, int size) {
+        return userRepository.findAll(PageableLimits.of(page, size))
+                .map(this::toDto)
+                .getContent();
     }
 
     public long countByStatus(UserStatus status) {

@@ -25,6 +25,8 @@ import com.igreja.api.dto.config.ConfiguracaoDto;
 import com.igreja.api.enums.ConfigType;
 import com.igreja.api.exceptions.GlobalExceptionHandler;
 import com.igreja.api.models.ConfiguracaoModel;
+import com.igreja.api.services.AdminAuditLogService;
+import com.igreja.api.services.CloudDinaryService;
 import com.igreja.api.services.ConfigService;
 
 @WebMvcTest(ConfigController.class)
@@ -38,6 +40,12 @@ class ConfigControllerTest {
 
     @MockitoBean
     private ConfigService configService;
+
+    @MockitoBean
+    private CloudDinaryService cloudinaryService;
+
+    @MockitoBean
+    private AdminAuditLogService adminAuditLogService;
 
     @Test
     void shouldEditConfig() throws Exception {

@@ -55,6 +55,7 @@ import com.igreja.api.repositories.ComentarioLikeRepository;
 import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.VistosRepository;
 import com.igreja.api.utils.AvatarUtils;
+import com.igreja.api.utils.PageableLimits;
 import com.igreja.api.utils.SecurityRoles;
 
 @Service
@@ -499,17 +500,17 @@ public class MidiaService {
     }
 
     public List<VideoProjection> AllVideo(int page,int size) {
-        return midiaRepository.findAllVideoByTypeOrderByIdDesc(MidiaType.VIDEO, PageRequest.of(page, size)).getContent();
+        return midiaRepository.findAllVideoByTypeOrderByIdDesc(MidiaType.VIDEO, PageableLimits.of(page, size)).getContent();
     }
 
     public List<AudioProjection> AllAudio(int page, int size) {
-        return midiaRepository.findAllAudioByTypeOrderByIdDesc(MidiaType.AUDIO, PageRequest.of(page, size)).getContent();
+        return midiaRepository.findAllAudioByTypeOrderByIdDesc(MidiaType.AUDIO, PageableLimits.of(page, size)).getContent();
     }
 
     public PageResponse<MidiaProjection> page(int page, int size, MidiaType type,
             AudioType audioType, com.igreja.api.enums.VideoType videoType, String q) {
         String search = (q == null || q.isBlank()) ? "" : q.trim();
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         var result = midiaRepository.search(type, audioType, videoType, search, pageable);
         return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());
@@ -559,7 +560,7 @@ public class MidiaService {
 
     public PageResponse<MidiaSimple> GaleriaTrailler(int id,MidiaType type, int page, int size) {
         Optional<ActividadeModel> act=actividadeRepository.findById(id);
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         var midia = midiaRepository.findByActividadeAndType(act.get(), type, pageable)
             .map(m -> new MidiaSimple(m.getId(), m.getTitulo(), m.getUrl()));
 
@@ -568,7 +569,7 @@ public class MidiaService {
     }
 
     public PageResponse<GaleriaAdminItem> galeriaAdmin(int page, int size, String q) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         String search = (q == null || q.isBlank()) ? "" : q.trim();
         var result = midiaRepository.findGaleriaAdmin(MidiaType.IMAGE, search, pageable);
         return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),

@@ -49,6 +49,7 @@ import com.igreja.api.repositories.InscritosRepository;
 import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.ProgramacaoActividadeRepository;
 import com.igreja.api.utils.AvatarUtils;
+import com.igreja.api.utils.PageableLimits;
 
 import jakarta.validation.Valid;
 
@@ -160,7 +161,7 @@ public class ActividadeService {
 
    public PageResponse<ActividadeProjection> favoritosByUser(String email, int page, int size) {
       UserModel user = userService.loadUserByEmail(email);
-      Pageable pageable = PageRequest.of(page, size);
+      Pageable pageable = PageableLimits.of(page, size);
       Page<ActividadeProjection> result = favoritoRepository.pageFavoritosByUserId(user.getId(), pageable);
       return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
    }
@@ -347,7 +348,7 @@ public class ActividadeService {
   
     public PageResponse<InscritosData> InscritosAll(int id, int page, int size) {
       ActividadeModel actividadeModel=Select(id);
-      var pageable = PageRequest.of(page, size);
+      var pageable = PageableLimits.of(page, size);
       var result = inscritosRepository.findByActividade(actividadeModel, pageable)
               .map(inscrito -> {
                 UserModel user = inscrito.getUser();
@@ -422,7 +423,7 @@ public class ActividadeService {
             com.igreja.api.enums.DuracaoActividade duracao,
             String q) {
         String search = (q == null || q.isBlank()) ? "" : q.trim();
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         var result = actividadeRepository.search(tipoEvento, publicoAlvo, duracao, search, pageable);
         return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());
@@ -434,7 +435,7 @@ public class ActividadeService {
         if (titulo.isBlank()) {
             return new PageResponse<>(List.of(), page, size, 0, 0);
         }
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         var result = actividadeRepository.findEdicoesByTitulo(titulo, id, pageable);
         return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());

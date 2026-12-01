@@ -1,57 +1,39 @@
-import { clearAuthSession, getAuthToken, getStoredUser, setAuthSession } from './auth.js';
+﻿import { clearAuthSession, getAuthToken } from './auth.js';
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
-
 const REFRESH_PATH = '/auth/refresh';
 let refreshInFlight = null;
 
 const refreshAuthToken = async () => {
-  const token = getAuthToken();
-  if (!token) return null;
+  if (!getAuthToken()) return false;
   if (refreshInFlight) return refreshInFlight;
-
   refreshInFlight = (async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}${REFRESH_PATH}`, {
+      const response = await fetch(API_BASE_URL + REFRESH_PATH, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
-      if (!response.ok) return null;
-      const payload = await response.json().catch(() => null);
-      const nextToken = payload?.token;
-      if (!nextToken) return null;
-      setAuthSession({ token: nextToken, user: getStoredUser() });
-      return nextToken;
+      return response.ok;
     } catch {
-      return null;
+      return false;
     } finally {
       refreshInFlight = null;
     }
   })();
-
   return refreshInFlight;
 };
 
-const doFetch = async (path, options = {}, tokenOverride) => {
-  const token = tokenOverride ?? options.token ?? getAuthToken();
+const doFetch = async (path, options = {}) => {
   const headers = new Headers(options.headers || {});
-
-  if (token && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-
+  headers.delete('Authorization');
   let body = options.body;
   if (body && !(body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
-    if (typeof body !== 'string') {
-      body = JSON.stringify(body);
-    }
+    if (typeof body !== 'string') body = JSON.stringify(body);
   }
-
-  return fetch(`${API_BASE_URL}${path}`, {
+  return fetch(API_BASE_URL + path, {
     ...options,
+    credentials: 'include',
     headers,
     body,
   });
@@ -59,24 +41,21 @@ const doFetch = async (path, options = {}, tokenOverride) => {
 
 export const apiFetch = async (path, options = {}) => {
   const response = await doFetch(path, options);
-
   const shouldTryRefresh =
     response.status === 401 &&
     path !== REFRESH_PATH &&
-    !String(path).startsWith('/auth/') &&
+    !['/auth/login', '/auth/register', '/auth/google'].includes(path) &&
     !options.__retry &&
     Boolean(getAuthToken());
 
   if (!shouldTryRefresh) return response;
-
-  const newToken = await refreshAuthToken();
-  if (!newToken) {
+  const refreshed = await refreshAuthToken();
+  if (!refreshed) {
     clearAuthSession();
     if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth/')) {
       window.location.assign('/auth/login');
     }
     return response;
   }
-
-  return doFetch(path, { ...options, __retry: true }, newToken);
+  return doFetch(path, { ...options, __retry: true });
 };

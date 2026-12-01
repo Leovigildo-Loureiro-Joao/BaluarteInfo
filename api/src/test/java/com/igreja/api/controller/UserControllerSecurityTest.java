@@ -36,6 +36,7 @@ import org.springframework.http.MediaType;
 
 import com.igreja.api.components.JwUtil;
 import com.igreja.api.components.JwtAuthenticationFilter;
+import com.igreja.api.components.AuthCookies;
 import com.igreja.api.components.RestAccessDeniedHandler;
 import com.igreja.api.components.RestAuthenticationEntryPoint;
 import com.igreja.api.controllers.UserController;
@@ -47,6 +48,7 @@ import com.igreja.api.services.ComentarioService;
 import com.igreja.api.services.GoogleOAuthService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.EmailSenderService;
+import com.igreja.api.services.SessionService;
 import com.igreja.api.services.UserService;
 import com.igreja.api.services.UserDownloadService;
 
@@ -54,6 +56,7 @@ import com.igreja.api.services.UserDownloadService;
 @AutoConfigureMockMvc
 @Import({
         JwtAuthenticationFilter.class,
+        AuthCookies.class,
         RestAuthenticationEntryPoint.class,
         RestAccessDeniedHandler.class,
         GlobalExceptionHandler.class,
@@ -62,6 +65,7 @@ import com.igreja.api.services.UserDownloadService;
 @ContextConfiguration(classes = {
         UserController.class,
         JwtAuthenticationFilter.class,
+        AuthCookies.class,
         RestAuthenticationEntryPoint.class,
         RestAccessDeniedHandler.class,
         GlobalExceptionHandler.class,
@@ -99,6 +103,9 @@ class UserControllerSecurityTest {
     @MockitoBean
     private GoogleOAuthService googleOAuthService;
 
+    @MockitoBean
+    private SessionService sessionService;
+
     @Test
     void shouldLoginSuccessfully() throws Exception {
         UserDetails principal = User.withUsername("admin@igreja.com")
@@ -118,6 +125,8 @@ class UserControllerSecurityTest {
         when(userService.loadUserByEmail("admin@igreja.com")).thenReturn(userModel);
         when(userService.markLogin(userModel))
                 .thenReturn(buildUser(1L, "Admin", "admin@igreja.com", "ADMIN"));
+        when(sessionService.create(userModel))
+                .thenReturn(new SessionService.TokenPair("jwt-token", "refresh-token"));
 
         mockMvc.perform(post("/auth/login")
                         .with(csrf())
@@ -129,7 +138,7 @@ class UserControllerSecurityTest {
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value("jwt-token"))
+                .andExpect(jsonPath("$.token").doesNotExist())
                 .andExpect(jsonPath("$.user.email").value("admin@igreja.com"))
                 .andExpect(jsonPath("$.user.roles").value("ADMIN"));
     }

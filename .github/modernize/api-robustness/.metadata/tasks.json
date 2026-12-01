@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Focused, evidence-led API robustness tasks for the BaluarteInfo Java API.",
+  "tasks": [
+    {
+      "type": "transform",
+      "id": "001-api-error-mapping-and-validation",
+      "description": "Provide safe API error responses and activate request validation",
+      "reason": "Consistent failures and validated inputs reduce accidental information disclosure and reject invalid requests at the API boundary.",
+      "requirements": "Before editing, inspect current exception handlers, DTO constraints, controller validation, and security error handlers. Preserve current response contracts where possible and do not expose exception details or secrets publicly. Spring validation is already a dependency and no javax.validation imports were found; use the existing Jakarta/Spring Boot 4 stack, add or correct Jakarta constraints and validation activation only where actual request paths are missing them, and map only verified unhandled exceptions to stable safe public messages. Add focused tests for the changed response and validation behavior.",
+      "dependencies": [],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-bounded-pagination",
+      "description": "Bound list responses and prevent unpaged collection exposure",
+      "reason": "Unbounded list retrieval can cause excessive database work and large API responses.",
+      "requirements": "Inspect all list endpoints and their service/repository paths. The current UserController includes a direct userService.findAll() response, while PageRequest is already used elsewhere. Replace unpaged exposure only where it is confirmed, enforce safe default and maximum page sizes and valid page parameters, and preserve established route and response behavior as far as possible. Test default, maximum, over-limit, invalid, and empty-page cases; confirm authorization remains unchanged.",
+      "dependencies": [
+        "001-api-error-mapping-and-validation"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-atomic-multi-write-flows",
+      "description": "Make verified multi-write operations atomic",
+      "reason": "Partial persistence across related writes can leave application data inconsistent.",
+      "requirements": "Inspect service flows that perform multiple related database writes and identify which do not already have an effective transaction boundary. Existing transaction annotations are present in SessionService; retain them and add transaction handling only to confirmed uncovered flows. Keep external network calls outside database transactions when practical and preserve existing commit/rollback behavior. Add tests that verify rollback for a failure between related writes.",
+      "dependencies": [
+        "002-bounded-pagination"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-confirmed-query-efficiency",
+      "description": "Mitigate confirmed N+1 query paths without changing results",
+      "reason": "Repeated relationship queries can create avoidable latency and database load on affected endpoints.",
+      "requirements": "Inspect entity relationships, repository query behavior, and the response paths that traverse related entities. No specific N+1 issue has yet been confirmed, so first establish evidence on candidate paths and optimize only those that demonstrate repeated queries. Preserve returned fields, ordering, and authorization, and add focused tests or query-count assertions where stable and useful. If no concrete N+1 path is confirmed, record the finding and make no speculative query changes.",
+      "dependencies": [
+        "003-atomic-multi-write-flows"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-safe-and-useful-logging",
+      "description": "Clean up API logging while retaining actionable diagnostics",
+      "reason": "Consistent logs help diagnose failures without leaking sensitive request or exception data.",
+      "requirements": "Review application logging configuration and call-site logs for noisy, duplicate, or sensitive output. The inspected properties include custom logging levels and AI-content logging configuration; verify actual use and environment overrides before changing them. Remove or redact only confirmed unsafe/noisy logging, retain actionable failure context, and do not log credentials, tokens, message bodies, or personal data. Add or update focused tests only where logging behavior is observable and required.",
+      "dependencies": [
+        "004-confirmed-query-efficiency"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "006-health-probes-and-actuator-access",
+      "description": "Make health, readiness, and liveness checks operationally safe",
+      "reason": "Reliable probes support correct startup and recovery decisions without exposing internal health details.",
+      "requirements": "Inspect existing Actuator configuration, HealthController behavior, and Spring Security rules. Health exposure and probe support are already configured in application properties, with health details set to always; verify whether the built-in readiness/liveness groups and access restrictions behave as intended in each profile. Add or adjust only missing behavior, keep public details minimal, and add tests for probe paths, authorization, and response disclosure.",
+      "dependencies": [
+        "005-safe-and-useful-logging"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "007-outbound-timeouts-and-startup-checks",
+      "description": "Bound outbound calls and validate critical configuration at startup",
+      "reason": "A stalled external service or missing required configuration should not indefinitely block request handling or leave the service failing later.",
+      "requirements": "Inspect Cloudinary and SMTP integrations, their effective profile-specific configuration, and startup initialization. SMTP connection/read/write timeouts of 5 seconds are already configured, and lazy initialization is disabled with schema validation enabled; verify these are effective and avoid duplicating them. Add bounded timeout behavior for Cloudinary or other verified blocking outbound calls where absent, and add eager validation only for critical configuration or dependencies that currently fail too late. Keep optional integrations optional if current behavior requires it. Test timeout/configuration failure behavior without relying on live external services.",
+      "dependencies": [
+        "006-health-probes-and-actuator-access"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "008-regression-tests-and-build-validation",
+      "description": "Complete focused regression coverage and validate the robustness changes",
+      "reason": "Targeted verification confirms changed behavior while comparison with the initial baseline identifies regressions.",
+      "requirements": "Ensure each confirmed change has appropriate updated or new focused tests. Run focused tests for error mapping, Jakarta validation, pagination bounds, transaction rollback, any confirmed N+1 mitigation, probe access/disclosure, and outbound timeout/startup validation as applicable. Run the full Maven test suite and a Maven build. Compare against the captured baseline of 47 tests, 5 failures, and 27 errors; document unchanged baseline issues separately, and do not claim a regression-free full suite unless results support it. Changed-behavior tests must pass.",
+      "dependencies": [
+        "007-outbound-timeouts-and-startup-checks"
+      ],
+      "skills": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "009-dependency-cve-review",
+      "description": "Scan dependencies and remediate confirmed known CVEs",
+      "reason": "Dependency vulnerabilities should be identified and patched without introducing unrelated upgrades.",
+      "requirements": "Scan the API's project dependencies for known CVEs and upgrade a vulnerable dependency to the minimum patched version when a finding is confirmed. If a fix requires a major version change, record the current and target versions and the breaking-change risk before making it. Verify the build and relevant tests after remediation; do not perform broad dependency refreshes.",
+      "dependencies": [
+        "008-regression-tests-and-build-validation"
+      ],
+      "skills": [
+        {
+          "name": "cve-remediation",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "api-robustness",
+    "projectName": "BaluarteInfo API",
+    "language": "java",
+    "createdAt": "2026-12-01T14:32:02+01:00",
+    "version": "1.0"
+  }
+}

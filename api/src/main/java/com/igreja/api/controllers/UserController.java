@@ -25,7 +25,6 @@ import com.igreja.api.dto.user.UserRoleDto;
 import com.igreja.api.enums.UserStatus;
 import com.igreja.api.dto.user.UserDtoData;
 import com.igreja.api.dto.user.UserLoginDto;
-import com.igreja.api.dto.user.RefreshTokenRequest;
 import com.igreja.api.dto.mensage.MensagemUserDto;
 import com.igreja.api.dto.user.UserComentarioData;
 import com.igreja.api.dto.user.UserActividadeInscritaDto;
@@ -35,6 +34,7 @@ import com.igreja.api.enums.MensagemType;
 import com.igreja.api.enums.MidiaType;
 import com.igreja.api.models.UserModel;
 import com.igreja.api.services.UserService;
+import com.igreja.api.utils.PageableLimits;
 import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.enums.AdminAuditType;
 import com.igreja.api.services.GoogleOAuthService;
@@ -43,6 +43,7 @@ import com.igreja.api.services.ComentarioService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.UserDownloadService;
 import com.igreja.api.services.SessionService;
+import com.igreja.api.components.AuthCookies;
 
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -73,6 +74,7 @@ public class UserController {
     private final UserDownloadService userDownloadService;
     private final GoogleOAuthService googleOAuthService;
     private final SessionService sessionService;
+    private final AuthCookies authCookies;
 
     public UserController(
             UserService userService,
@@ -84,7 +86,8 @@ public class UserController {
             InscritosService inscritosService,
             UserDownloadService userDownloadService,
             GoogleOAuthService googleOAuthService,
-            SessionService sessionService) {
+            SessionService sessionService,
+            AuthCookies authCookies) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.passwordEncoder = passwordEncoder;
@@ -95,11 +98,13 @@ public class UserController {
         this.userDownloadService = userDownloadService;
         this.googleOAuthService = googleOAuthService;
         this.sessionService = sessionService;
+        this.authCookies = authCookies;
     }
   
 
     @PostMapping("/auth/login")
-    public ResponseEntity<?> login(@RequestBody @Valid UserLoginDto userDto, HttpServletRequest request) {
+    public ResponseEntity<?> login(@RequestBody @Valid UserLoginDto userDto, HttpServletRequest request,
+            jakarta.servlet.http.HttpServletResponse response) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(userDto.email(), userDto.password()));
         UserModel user = userService.loadUserByEmail(userDto.email());
@@ -110,21 +115,29 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta bloqueada pelo administrador.");
         }
         var tokens = sessionService.create(user);
+        authCookies.writeTokens(response, tokens.token(), tokens.refreshToken());
         UserDtoData userData = userService.markLogin(user);
         if (user.getRoles() != null && user.getRoles().toUpperCase().contains("ADMIN")) {
             adminAuditLogService.log(user.getEmail(), "Login realizado",
                     "Acesso ao painel administrativo", resolveIp(request), AdminAuditType.SUCESSO);
         }
-        return ResponseEntity.ok(Map.of("token", tokens.token(), "refreshToken", tokens.refreshToken(), "user", userData)); 
+        return ResponseEntity.ok(Map.of("user", userData));
     }
 
     @PostMapping("/auth/refresh")
-    public ResponseEntity<?> refreshToken(@RequestBody @Valid RefreshTokenRequest request) {
-        var tokens = sessionService.rotate(request.refreshToken());
-        return ResponseEntity.ok(Map.of("token", tokens.token(), "refreshToken", tokens.refreshToken()));
+    public ResponseEntity<?> refreshToken(HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) {
+        try {
+            var tokens = sessionService.rotate(authCookies.getRefreshToken(request));
+            authCookies.writeTokens(response, tokens.token(), tokens.refreshToken());
+            return ResponseEntity.noContent().build();
+        } catch (ResponseStatusException exception) {
+            authCookies.clear(response);
+            throw exception;
+        }
     }
     @PostMapping("/auth/google")
-    public ResponseEntity<?> loginWithGoogle(@RequestBody @Valid GoogleAuthDto authDto, HttpServletRequest request) {
+    public ResponseEntity<?> loginWithGoogle(@RequestBody @Valid GoogleAuthDto authDto, HttpServletRequest request,
+            jakarta.servlet.http.HttpServletResponse response) {
         var tokenInfo = googleOAuthService.verify(authDto.credential());
         UserModel user;
 
@@ -155,12 +168,13 @@ public class UserController {
         }
 
         var tokens = sessionService.create(user);
+        authCookies.writeTokens(response, tokens.token(), tokens.refreshToken());
         UserDtoData userData = userService.markLogin(user);
         if (user.getRoles() != null && user.getRoles().toUpperCase().contains("ADMIN")) {
             adminAuditLogService.log(user.getEmail(), "Login Google realizado",
                     "Acesso ao painel administrativo", resolveIp(request), AdminAuditType.SUCESSO);
         }
-        return ResponseEntity.ok(Map.of("token", tokens.token(), "refreshToken", tokens.refreshToken(), "user", userData));
+        return ResponseEntity.ok(Map.of("user", userData));
     }
 
     @PostMapping("/auth/register")
@@ -176,8 +190,9 @@ public class UserController {
     }
 
     @PostMapping("/auth/logout")
-    public ResponseEntity<?> logout(@AuthenticationPrincipal UserDetails userDetails) {
+    public ResponseEntity<?> logout(@AuthenticationPrincipal UserDetails userDetails, jakarta.servlet.http.HttpServletResponse response) {
         sessionService.revokeAllForUser(userDetails.getUsername());
+        authCookies.clear(response);
         return ResponseEntity.ok(userService.markLogout(userDetails.getUsername()));
     }
 
@@ -202,8 +217,10 @@ public class UserController {
     }
 
      @GetMapping("/admin/user")
-    public ResponseEntity<?> AllUser() {
-        return ResponseEntity.ok(userService.findAll());
+    public ResponseEntity<?> AllUser(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(userService.findAll(page, size));
     }
 
     @GetMapping("/admin/user/pending/count")
@@ -344,7 +361,7 @@ public class UserController {
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var pageable = org.springframework.data.domain.PageRequest.of(page, size);
+        var pageable = PageableLimits.of(page, size);
         var result = inscritosService.listByUser(userDetails.getUsername(), pageable);
         return ResponseEntity.ok(new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages()));
@@ -355,7 +372,7 @@ public class UserController {
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var pageable = org.springframework.data.domain.PageRequest.of(page, size);
+        var pageable = PageableLimits.of(page, size);
         var result = inscritosService.listActivitiesByUser(userDetails.getUsername(), pageable);
         return ResponseEntity.ok(new PageResponse<UserActividadeInscritaDto>(result.getContent(), result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages()));

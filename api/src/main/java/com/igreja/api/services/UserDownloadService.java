@@ -16,6 +16,7 @@ import com.igreja.api.repositories.ArtigosRepository;
 import com.igreja.api.repositories.MidiaRepository;
 import com.igreja.api.repositories.UserDownloadRepository;
 import com.igreja.api.repositories.UserRepository;
+import com.igreja.api.utils.PageableLimits;
 
 import java.util.NoSuchElementException;
 
@@ -64,7 +65,7 @@ public class UserDownloadService {
     public Page<UserDownloadDto> listArtigoDownloads(String email, int page, int size) {
         UserModel user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Este user mão existe verifique se o email esta correto"));
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         return userDownloadRepository.findByUserAndTipoOrderByDataDesc(user, UserContentType.ARTIGO, pageable)
                 .map(this::toDto);
     }
@@ -72,7 +73,7 @@ public class UserDownloadService {
     public Page<UserDownloadDto> listMidiaDownloads(String email, int page, int size, MidiaType midiaType) {
         UserModel user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("Este user mão existe verifique se o email esta correto"));
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageableLimits.of(page, size);
         return userDownloadRepository.findMidiaDownloads(user, UserContentType.MIDIA, midiaType, pageable)
                 .map(this::toDto);
     }

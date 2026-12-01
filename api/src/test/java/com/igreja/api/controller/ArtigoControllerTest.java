@@ -3,6 +3,7 @@ package com.igreja.api.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -33,6 +34,8 @@ import com.igreja.api.dto.comentario.ComentarioResult;
 import com.igreja.api.enums.ArtigoType;
 import com.igreja.api.exceptions.GlobalExceptionHandler;
 import com.igreja.api.models.ArtigoModel;
+import com.igreja.api.projection.ArtigoDetailProjection;
+import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.services.ArtigoService;
 
 @WebMvcTest(ArtigoController.class)
@@ -46,6 +49,9 @@ class ArtigoControllerTest {
 
     @MockitoBean
     private ArtigoService artigoService;
+
+    @MockitoBean
+    private AdminAuditLogService adminAuditLogService;
 
     @Test
     void shouldCreateArticle() throws Exception {
@@ -67,6 +73,10 @@ class ArtigoControllerTest {
                 "fake-pdf".getBytes());
 
         when(artigoService.save(any())).thenReturn(artigo);
+        ArtigoDetailProjection detail = mock(ArtigoDetailProjection.class);
+        when(detail.getId()).thenReturn(1);
+        when(detail.getTitulo()).thenReturn("Estudo de João");
+        when(artigoService.adminDetail(1)).thenReturn(detail);
 
         mockMvc.perform(multipart("/admin/artigo")
                         .file(pdf)
