@@ -43,89 +43,21 @@ import { apiFetch } from "../../utils/api.js";
 import { getStoredUser } from "../../utils/auth.js";
 import { AdminAuditLogDto, AdminAuditType, AdminDashboardCharts, AdminDashboardStats, DashboardConteudoSlice, DashboardCrescimentoPoint, DashboardEngajamentoPoint, DashboardVisitasPoint, PageResponse } from "../../types/api";
 
-// Dados mockados para os gráficos
-const dadosVisitas = [
-  { mes: 'Jan', visitas: 1200, usuarios: 800 },
-  { mes: 'Fev', visitas: 1350, usuarios: 950 },
-  { mes: 'Mar', visitas: 1500, usuarios: 1100 },
-  { mes: 'Abr', visitas: 1800, usuarios: 1300 },
-  { mes: 'Mai', visitas: 2200, usuarios: 1600 },
-  { mes: 'Jun', visitas: 2500, usuarios: 1900 },
-];
-
-const dadosConteudo = [
-  { nome: 'Artigos', valor: 45, cor: '#CB2020' },
-  { nome: 'Vídeos', valor: 32, cor: '#E64D4D' },
-  { nome: 'Áudios', valor: 28, cor: '#F97272' },
-  { nome: 'Eventos', valor: 15, cor: '#FB9A9A' },
-];
-
-const dadosEngajamento = [
-  { dia: 'Seg', comentarios: 45, curtidas: 120, compartilhamentos: 30 },
-  { dia: 'Ter', comentarios: 52, curtidas: 145, compartilhamentos: 35 },
-  { dia: 'Qua', comentarios: 48, curtidas: 138, compartilhamentos: 32 },
-  { dia: 'Qui', comentarios: 70, curtidas: 210, compartilhamentos: 55 },
-  { dia: 'Sex', comentarios: 85, curtidas: 280, compartilhamentos: 72 },
-  { dia: 'Sáb', comentarios: 95, curtidas: 320, compartilhamentos: 88 },
-  { dia: 'Dom', comentarios: 120, curtidas: 450, compartilhamentos: 120 },
-];
-
-const dadosAtividadesRecentes = [
-  {
-    id: 1,
-    tipo: 'inscricao',
-    usuario: 'João Silva',
-    acao: 'inscreveu-se em',
-    alvo: 'Conferência de Jovens',
-    hora: '5 min atrás',
-    avatar: 'https://i.pravatar.cc/150?img=1'
-  },
-  {
-    id: 2,
-    tipo: 'comentario',
-    usuario: 'Maria Oliveira',
-    acao: 'comentou em',
-    alvo: 'Artigo: A Soberania de Deus',
-    hora: '15 min atrás',
-    avatar: 'https://i.pravatar.cc/150?img=2'
-  },
-  {
-    id: 3,
-    tipo: 'curtida',
-    usuario: 'Pedro Santos',
-    acao: 'curtiu',
-    alvo: 'Vídeo: Culto de Domingo',
-    hora: '25 min atrás',
-    avatar: 'https://i.pravatar.cc/150?img=3'
-  },
-  {
-    id: 4,
-    tipo: 'compartilhamento',
-    usuario: 'Ana Carolina',
-    acao: 'compartilhou',
-    alvo: 'Podcast: Juventude e Fé',
-    hora: '45 min atrás',
-    avatar: 'https://i.pravatar.cc/150?img=4'
-  },
-  {
-    id: 5,
-    tipo: 'novo_membro',
-    usuario: 'Lucas Mendes',
-    acao: 'tornou-se membro',
-    alvo: 'da igreja',
-    hora: '1h atrás',
-    avatar: 'https://i.pravatar.cc/150?img=5'
-  }
-];
-
-const dadosCrescimento = [
-  { mes: 'Jan', membros: 320 },
-  { mes: 'Fev', membros: 345 },
-  { mes: 'Mar', membros: 370 },
-  { mes: 'Abr', membros: 405 },
-  { mes: 'Mai', membros: 458 },
-  { mes: 'Jun', membros: 512 },
-];
+// Componente exibido quando não há dados reais para o período.
+const GraficoVazio = ({
+  mensagem = 'Sem dados para o período selecionado.',
+  altura = 250,
+}: {
+  mensagem?: string;
+  altura?: number;
+}) => (
+  <div
+    className="flex items-center justify-center text-sm text-gray-500 border border-dashed border-gray-200 rounded-xl dark:text-gray-400 dark:border-gray-700"
+    style={{ height: altura }}
+  >
+    {mensagem}
+  </div>
+);
 
 // Componente de Card Estatístico
 const StatCard = ({ 
@@ -198,6 +130,9 @@ const GraficoVisitas = ({ data, periodoLabel }: { data: DashboardVisitasPoint[];
         ) : null}
       </div>
       
+      {data.length === 0 ? (
+        <GraficoVazio altura={300} />
+      ) : (
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart
           data={data}
@@ -226,26 +161,24 @@ const GraficoVisitas = ({ data, periodoLabel }: { data: DashboardVisitasPoint[];
           />
         </AreaChart>
       </ResponsiveContainer>
+      )}
     </div>
   );
 };
 
 // Componente de Gráfico de Pizza
 const GraficoConteudo = ({ data }: { data: DashboardConteudoSlice[] }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const onPieEnter = (_: any, index: number) => {
-    setActiveIndex(index);
-  };
-
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
       <h3 className="font-bold text-lg mb-6 text-gray-800 dark:text-white">Distribuição de Conteúdo</h3>
-      
+
+      {data.length === 0 ? (
+        <GraficoVazio altura={250} />
+      ) : (
+      <>
       <ResponsiveContainer width="100%" height={250} className="transition-all duration-75">
         <PieChart>
           <Pie
-            activeIndex={activeIndex}
             activeShape={(props: any) => {
               const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, payload, percent, value } = props;
               return (
@@ -277,7 +210,6 @@ const GraficoConteudo = ({ data }: { data: DashboardConteudoSlice[] }) => {
             innerRadius={60}
             outerRadius={80}
             dataKey="valor"
-            onMouseEnter={onPieEnter}
             paddingAngle={2}
             cornerRadius={10}
             stroke="rgba(255, 255, 255, 0.9)"
@@ -307,6 +239,8 @@ const GraficoConteudo = ({ data }: { data: DashboardConteudoSlice[] }) => {
           </div>
         ))}
       </div>
+      </>
+      )}
     </div>
   );
 };
@@ -334,32 +268,38 @@ const GraficoEngajamento = ({ data }: { data: DashboardEngajamentoPoint[] }) => 
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
       <h3 className="font-bold text-lg mb-6 text-gray-800 dark:text-white">Engajamento Diário</h3>
       
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={data} margin={{ top: 8, right: 18, left: 4, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis dataKey="dia" tickMargin={12} tick={{ fontSize: 12 }} />
-          <YAxis tickMargin={12} tick={{ fontSize: 12 }} />
-          <Tooltip
-            contentStyle={{ borderRadius: 12, padding: "10px 12px" }}
-            labelStyle={{ fontSize: 12 }}
-            itemStyle={{ fontSize: 12 }}
-          />
-          <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
-          <Bar dataKey="curtidas" fill="#CB2020" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="comentarios" fill="#F97272" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="compartilhamentos" fill="#FB9A9A" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+      {data.length === 0 ? (
+        <GraficoVazio altura={250} />
+      ) : (
+        <>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={data} margin={{ top: 8, right: 18, left: 4, bottom: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="dia" tickMargin={12} tick={{ fontSize: 12 }} />
+              <YAxis tickMargin={12} tick={{ fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{ borderRadius: 12, padding: "10px 12px" }}
+                labelStyle={{ fontSize: 12 }}
+                itemStyle={{ fontSize: 12 }}
+              />
+              <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
+              <Bar dataKey="curtidas" fill="#CB2020" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="comentarios" fill="#F97272" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="compartilhamentos" fill="#FB9A9A" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {resumoEngajamento.map((stat) => (
-          <div key={stat.label} className="flex flex-col bg-gray-50 rounded-xl p-4 border border-gray-100 dark:bg-gray-900/70 dark:border-gray-800">
-            <span className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</span>
-            <span className="text-lg font-semibold text-gray-800 dark:text-white">{stat.valor}</span>
-            <span className="text-xs text-gray-400 dark:text-gray-500">{stat.tendencia}</span>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {resumoEngajamento.map((stat) => (
+              <div key={stat.label} className="flex flex-col bg-gray-50 rounded-xl p-4 border border-gray-100 dark:bg-gray-900/70 dark:border-gray-800">
+                <span className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</span>
+                <span className="text-lg font-semibold text-gray-800 dark:text-white">{stat.valor}</span>
+                <span className="text-xs text-gray-400 dark:text-gray-500">{stat.tendencia}</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      )}
     </div>
   );
 };
@@ -370,26 +310,30 @@ const GraficoMembros = ({ data }: { data: DashboardCrescimentoPoint[] }) => {
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
       <h3 className="font-bold text-lg mb-6 text-gray-800 dark:text-white">Crescimento de Membros</h3>
       
-      <ResponsiveContainer width="100%" height={200}>
-        <LineChart data={data} margin={{ top: 8, right: 18, left: 4, bottom: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis dataKey="mes" tickMargin={12} tick={{ fontSize: 12 }} />
-          <YAxis tickMargin={12} tick={{ fontSize: 12 }} />
-          <Tooltip
-            contentStyle={{ borderRadius: 12, padding: "10px 12px" }}
-            labelStyle={{ fontSize: 12 }}
-            itemStyle={{ fontSize: 12 }}
-          />
-          <Line 
-            type="monotone" 
-            dataKey="membros" 
-            stroke="#CB2020" 
-            strokeWidth={3}
-            dot={{ fill: '#CB2020', r: 5 }}
-            activeDot={{ r: 7 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      {data.length === 0 ? (
+        <GraficoVazio altura={200} />
+      ) : (
+        <ResponsiveContainer width="100%" height={200}>
+          <LineChart data={data} margin={{ top: 8, right: 18, left: 4, bottom: 8 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis dataKey="mes" tickMargin={12} tick={{ fontSize: 12 }} />
+            <YAxis tickMargin={12} tick={{ fontSize: 12 }} />
+            <Tooltip
+              contentStyle={{ borderRadius: 12, padding: "10px 12px" }}
+              labelStyle={{ fontSize: 12 }}
+              itemStyle={{ fontSize: 12 }}
+            />
+            <Line
+              type="monotone"
+              dataKey="membros"
+              stroke="#CB2020"
+              strokeWidth={3}
+              dot={{ fill: '#CB2020', r: 5 }}
+              activeDot={{ r: 7 }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      )}
     </div>
   );
 };
@@ -729,10 +673,10 @@ export const DashboardPage = () => {
     ];
   }, [stats]);
 
-  const visitasChart = charts?.visitas?.length ? charts.visitas : dadosVisitas;
-  const conteudoChart = charts?.conteudo?.length ? charts.conteudo : dadosConteudo;
-  const engajamentoChart = charts?.engajamento?.length ? charts.engajamento : dadosEngajamento;
-  const crescimentoChart = charts?.crescimento?.length ? charts.crescimento : dadosCrescimento;
+  const visitasChart = charts?.visitas ?? [];
+  const conteudoChart = charts?.conteudo ?? [];
+  const engajamentoChart = charts?.engajamento ?? [];
+  const crescimentoChart = charts?.crescimento ?? [];
 
   const resumoCrescimento = useMemo(() => {
     const periodoDesc = (() => {
@@ -756,7 +700,7 @@ export const DashboardPage = () => {
 
     const points = crescimentoChart ?? [];
     if (points.length < 2) {
-      return { titulo: "Crescimento consistente!", texto: `Sem dados suficientes ${periodoDesc}.` };
+      return { titulo: "Dados insuficientes", texto: `Sem dados suficientes ${periodoDesc}.` };
     }
 
     const start = Number(points[0]?.membros ?? 0);
@@ -769,7 +713,10 @@ export const DashboardPage = () => {
     }
 
     if (start <= 0) {
-      const deltaTxt = delta === 0 ? "0" : delta > 0 ? `+${fmtInt(delta)}` : `-${fmtInt(Math.abs(delta))}`;
+      if (delta === 0) {
+        return { titulo: "Sem variação", texto: `Não houve alteração no número de membros ${periodoDesc}.` };
+      }
+      const deltaTxt = delta > 0 ? `+${fmtInt(delta)}` : `-${fmtInt(Math.abs(delta))}`;
       return {
         titulo: delta >= 0 ? "Crescimento consistente!" : "Atenção ao crescimento",
         texto: `Variação de membros: ${deltaTxt} ${periodoDesc}.`,

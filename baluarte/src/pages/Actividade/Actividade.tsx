@@ -61,9 +61,6 @@ const duracaoMap = {
   MULTIPLOS_DIAS: "Múltiplos dias"
 };
 
-// Dados mockados
-
-
 type ActividadeView = {
   id: number;
   titulo: string;

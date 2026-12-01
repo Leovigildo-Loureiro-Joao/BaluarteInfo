@@ -107,84 +107,49 @@ interface Configuracoes {
   contacto: ConfiguracaoContacto;
 }
 
-// Configuração mock (baseada no JSON)
-const configuracoesMock: Configuracoes = {
+const configuracoesVazias: Configuracoes = {
   dashboard: {
     cards: [],
     timeRanges: [],
-    refreshIntervalMs: 300000
+    refreshIntervalMs: 0
   },
   messages: {
     retention: {
-      unreadDays: 7
+      unreadDays: 0
     },
     actions: {
-      reenviarPendentes: true
+      reenviarPendentes: false
     }
   },
   inscricoes: {
     qr: {
-      enabled: true,
-      autoDisableAfterActivity: true,
-      expiresAfterHours: 6
+      enabled: false,
+      autoDisableAfterActivity: false,
+      expiresAfterHours: 0
     }
   },
-  homeCarouselVisible:{
+  homeCarouselVisible: {
     visible: {
-      enabled: true
+      enabled: false
     }
   },
   contacto: {
-    telefone: "(11) 3333-4444",
-    whatsapp: "+5511999999999",
-    email: "contato@igrejabaluarte.com",
-    endereco: "Rua da Igreja, 123 - Centro, Cidade/UF",
+    telefone: "",
+    whatsapp: "",
+    email: "",
+    endereco: "",
     socials: {
-      facebook: "https://facebook.com",
-      instagram: "https://instagram.com",
-      youtube: "https://youtube.com",
-      twitter: "https://twitter.com",
+      facebook: "",
+      instagram: "",
+      youtube: "",
+      twitter: "",
     },
-    horariosCulto: [
-      { dia: "Domingo", horarios: ["09:00 - Escola Bíblica", "19:00 - Culto de Celebração"] },
-      { dia: "Quarta-feira", horarios: ["20:00 - Culto de Oração"] },
-      { dia: "Sábado", horarios: ["19:00 - Ensaio do Louvor"] },
-    ],
+    horariosCulto: [],
   },
   activities: {
-    types: [
-      { id: "Culto", label: "Culto", color: "#7c3aed", icon: "GiPrayer" },
-      { id: "Evento", label: "Evento Especial", color: "#ec4899", icon: "GiPartyPopper" },
-      { id: "Escola", label: "Escola Bíblica", color: "#3b82f6", icon: "GiBible" },
-      { id: "Jovens", label: "Juventude", color: "#10b981", icon: "GiHeartBeats" },
-      { id: "Familia", label: "Família", color: "#f59e0b", icon: "GiFamilyHouse" },
-      { id: "Louvor", label: "Louvor", color: "#8b5cf6", icon: "GiChoir" },
-      { id: "Oracao", label: "Oração", color: "#ef4444", icon: "GiPrayer" }
-    ]
+    types: []
   },
-  homeCarousel: [
-    {
-      id: 1,
-      url: "https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=1200&q=80",
-      titulo: "Culto de celebração",
-      legenda: "Louvor, ensino e comunhão com toda a família Baluarte.",
-      ordem: 1
-    },
-    {
-      id: 2,
-      url: "https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=1200&q=80",
-      titulo: "Jovens on fire",
-      legenda: "Experiências profundas e momentos de oração impactantes.",
-      ordem: 2
-    },
-    {
-      id: 3,
-      url: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1200&q=80",
-      titulo: "Ministério infantil",
-      legenda: "Crianças aprendendo a Palavra com alegria e criatividade.",
-      ordem: 3
-    }
-  ]
+  homeCarousel: []
 };
 
 // Mapeamento de ícones (para exibição)
@@ -199,8 +164,12 @@ export const iconMap: Record<string, any> = {
 
 
 export const ConfiguracoesPage = () => {
-  const [configuracoes, setConfiguracoes] = useState<Configuracoes>(configuracoesMock);
+  const [configuracoes, setConfiguracoes] = useState<Configuracoes>(configuracoesVazias);
+  const [configuracoesCarregadas, setConfiguracoesCarregadas] = useState(false);
+  const [configuracoesLoading, setConfiguracoesLoading] = useState(true);
+  const [configuracoesError, setConfiguracoesError] = useState("");
   const [editando, setEditando] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [modalTipoAberto, setModalTipoAberto] = useState(false);
   const [tipoEditando, setTipoEditando] = useState<ConfiguracaoTipoAtividade | undefined>();
   const [carouselForm, setCarouselForm] = useState({
@@ -401,47 +370,49 @@ export const ConfiguracoesPage = () => {
   }
 
   const loadConfiguracoes = async () => {
-    const [appRes, allRes] = await Promise.all([
-      apiFetch(`/admin/config/app`),
-      apiFetch(`/admin/config/all`),
-    ]);
+    setConfiguracoesLoading(true);
+    setConfiguracoesError("");
+    setConfiguracoesCarregadas(false);
+    try {
+      const [appRes, allRes] = await Promise.all([
+        apiFetch("/admin/config/app"),
+        apiFetch("/admin/config/all"),
+      ]);
+      if (!appRes.ok || !allRes.ok) {
+        throw new Error("Falha ao carregar as configurações.");
+      }
 
-    if (appRes.ok) {
-      const payload = (await appRes.json()) as AdminConfigDto;
-      setConfiguracoes((prev) => ({
-        ...prev,
-        dashboard: payload.dashboard,
-        messages: payload.messages,
-        inscricoes: payload.inscricoes,
-        activities: payload.activities,
-        homeCarousel: payload.homeCarousel,
-      }));
-    }
-
-    if (allRes.ok) {
-      const payload = (await allRes.json()) as ConfiguracaoDto[];
-      payload.forEach((item) => switchTypeConfig(item));
+      const appConfig = (await appRes.json()) as AdminConfigDto;
+      const allConfig = (await allRes.json()) as ConfiguracaoDto[];
+      setConfiguracoes({
+        ...configuracoesVazias,
+        dashboard: appConfig.dashboard,
+        messages: appConfig.messages,
+        inscricoes: appConfig.inscricoes,
+        activities: appConfig.activities,
+        homeCarousel: appConfig.homeCarousel,
+      });
+      allConfig.forEach((item) => switchTypeConfig(item));
+      setConfiguracoesCarregadas(true);
+    } catch (error) {
+      setEditando(false);
+      setConfiguracoesError(
+        error instanceof Error ? error.message : "Não foi possível carregar as configurações."
+      );
+      throw error;
+    } finally {
+      setConfiguracoesLoading(false);
     }
   };
 
   useEffect(() => {
-    let active = true;
-    const timeout = setTimeout(async () => {
-      try {
-        if (!active) return;
-        await loadConfiguracoes();
-      } catch {
-        // noop
-      }
-    }, 300);
-
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-    };
+    void loadConfiguracoes().catch(() => undefined);
   }, []);
 
   const handleSave = async () => {
+    if (!configuracoesCarregadas || saving) return;
+    setSaving(true);
+    setConfiguracoesError("");
     try {
       const appPayload: AdminConfigDto = {
         dashboard: configuracoes.dashboard,
@@ -505,14 +476,19 @@ export const ConfiguracoesPage = () => {
       await loadConfiguracoes();
       setEditando(false);
       alert("Configurações salvas com sucesso!");
-    } catch {
+    } catch (error) {
+      setConfiguracoesError(
+        error instanceof Error ? error.message : "Não foi possível salvar as configurações."
+      );
       alert("Não foi possível salvar as configurações.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleReset = () => {
-    if (window.confirm("Restaurar configurações padrão?")) {
-      loadConfiguracoes().catch(() => {});
+    if (window.confirm("Descartar alterações e recarregar as configurações guardadas?")) {
+      void loadConfiguracoes().catch(() => undefined);
     }
   };
 
@@ -648,10 +624,27 @@ export const ConfiguracoesPage = () => {
             </p>
           </div>
 
+          {configuracoesLoading && (
+            <p className="text-sm text-gray-500" role="status">A carregar configurações...</p>
+          )}
+          {configuracoesError && (
+            <p className="text-sm text-red-600" role="alert">{configuracoesError}</p>
+          )}
+
           <div className="flex gap-2">
+            {configuracoesError && (
+              <button
+                onClick={() => void loadConfiguracoes().catch(() => undefined)}
+                disabled={configuracoesLoading}
+                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 disabled:opacity-50"
+              >
+                Tentar novamente
+              </button>
+            )}
             {!editando ? (
               <button
                 onClick={() => setEditando(true)}
+                disabled={!configuracoesCarregadas || configuracoesLoading}
                 className="px-6 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 flex items-center gap-2"
               >
                 <FiEdit2 size={18} />
@@ -661,17 +654,19 @@ export const ConfiguracoesPage = () => {
               <>
                 <button
                   onClick={handleReset}
+                  disabled={configuracoesLoading || saving}
                   className="px-6 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 flex items-center gap-2"
                 >
                   <FiRefreshCw size={18} />
-                  Restaurar
+                  Recarregar
                 </button>
                 <button
                   onClick={handleSave}
+                  disabled={configuracoesLoading || saving}
                   className="px-6 py-3 bg-green-500 text-white rounded-xl hover:bg-green-600 flex items-center gap-2"
                 >
                   <FiSave size={18} />
-                  Salvar
+                  {saving ? "A salvar..." : "Salvar"}
                 </button>
               </>
             )}
@@ -679,6 +674,7 @@ export const ConfiguracoesPage = () => {
         </div>
 
         {/* Configurações */}
+        {configuracoesCarregadas && (
         <div className="space-y-4">
           {/* Dashboard */}
           <SecaoConfiguracao titulo="Dashboard" icone={FiSettings}>
@@ -712,7 +708,9 @@ export const ConfiguracoesPage = () => {
               </p>
 
               <div className="space-y-3">
-                {configuracoes.homeCarousel.map((item, index) => (
+                {configuracoes.homeCarousel.length === 0 ? (
+                  <p className="text-sm text-gray-500">Nenhum banner registado.</p>
+                ) : configuracoes.homeCarousel.map((item, index) => (
                   <div
                     key={item.id ?? item.url ?? index}
                     className="flex items-center gap-4 border border-gray-100 rounded-xl p-3 shadow-sm bg-white"
@@ -1203,17 +1201,19 @@ export const ConfiguracoesPage = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {configuracoes.activities.types.map((tipo) => (
-                  <TipoAtividadeCard
-                    key={tipo.id}
-                    tipo={tipo}
-                    onEdit={(t) => {
-                      setTipoEditando(t);
-                      setModalTipoAberto(true);
-                    }}
-                    onDelete={handleDeletarTipo}
-                  />
-                ))}
+                {configuracoes.activities.types.length === 0 ? (
+                  <p className="text-sm text-gray-500">Nenhum tipo de atividade registado.</p>
+                ) : configuracoes.activities.types.map((tipo) => (
+                    <TipoAtividadeCard
+                      key={tipo.id}
+                      tipo={tipo}
+                      onEdit={(t) => {
+                        setTipoEditando(t);
+                        setModalTipoAberto(true);
+                      }}
+                      onDelete={handleDeletarTipo}
+                    />
+                  ))}
               </div>
             </div>
           </SecaoConfiguracao>
@@ -1228,6 +1228,7 @@ export const ConfiguracoesPage = () => {
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* Modal de Tipo de Atividade */}

@@ -123,119 +123,51 @@ interface ConteudoSobre {
   cta: CTASobre;
 }
 
-// Dados mockados
-const conteudoMock: ConteudoSobre = {
+const conteudoInicial: ConteudoSobre = {
   historia: {
-    titulo: "Uma caminhada de fé desde 2009",
-    descricao: [
-      "A Igreja Baluarte nasceu do sonho de um grupo de irmãos que desejavam ver vidas transformadas pelo poder do Evangelho. Em 15 de março de 2009, realizamos nosso primeiro culto com apenas 12 pessoas em uma sala alugada.",
-      "Ao longo dos anos, Deus nos permitiu crescer e hoje somos uma comunidade de mais de 500 membros, com diversas atividades e ministérios que alcançam nossa cidade e além. Nossa sede própria foi conquistada em 2015, um marco importante na nossa jornada.",
-      "Mas mais que números, celebramos vidas transformadas, famílias restauradas e o amor de Deus sendo derramado sobre todos que passam por aqui."
-    ],
-    imagens: [
-      {
-        url: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=800&q=80",
-        descricao: "Primeiro culto"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=800&q=80",
-        descricao: "Igreja hoje"
-      }
-    ],
-    dataFundacao: "2009-03-15",
-    fundadores: ["Pr. Antônio Silva", "Pra. Maria Oliveira", "Diácono João Santos"]
+    titulo: "",
+    descricao: [],
+    imagens: [],
+    dataFundacao: "",
+    fundadores: []
   },
-  valores: [
-    {
-      id: "1",
-      icon: "GiBible",
-      titulo: "Fundamento na Palavra",
-      descricao: "A Bíblia é nossa única regra de fé e prática. Tudo o que fazemos está baseado nas Escrituras.",
-      ordem: 1,
-      ativo: true
-    },
-    {
-      id: "2",
-      icon: "GiPrayer",
-      titulo: "Vida de Oração",
-      descricao: "Cremos no poder da oração e buscamos uma vida de intimidade com Deus através dela.",
-      ordem: 2,
-      ativo: true
-    },
-    {
-      id: "3",
-      icon: "GiHeartBeats",
-      titulo: "Amor ao Próximo",
-      descricao: "O amor é nossa marca. Amamos a Deus sobre todas as coisas e ao próximo como a nós mesmos.",
-      ordem: 3,
-      ativo: true
-    }
-  ],
-  pastores: [
-    {
-      id: "1",
-      nome: "Pr. Antônio Silva",
-      cargo: "Pastor Presidente",
-      foto: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80",
-      descricao: "Pastor há 20 anos, formado em Teologia pelo Seminário Teológico Batista do Sul. Casado com Pra. Maria e pai de 3 filhos.",
-      email: "pastor.antonio@igrejabaluarte.com",
-      ordem: 1,
-      ativo: true
-    },
-    {
-      id: "2",
-      nome: "Pra. Maria Oliveira",
-      cargo: "Pastora Adjunta",
-      foto: "https://images.unsplash.com/photo-1494790108777-9f3e9b8f0b9e?auto=format&fit=crop&w=400&q=80",
-      descricao: "Especialista em Aconselhamento Bíblico e líder do ministério de oração. Casada com Pr. Antônio.",
-      email: "pastora.maria@igrejabaluarte.com",
-      ordem: 2,
-      ativo: true
-    }
-  ],
-  estatisticas: [
-    { id: "1", numero: "15+", label: "Anos de história", icon: "FiCalendar", ordem: 1, ativo: true },
-    { id: "2", numero: "500+", label: "Membros", icon: "FiUsers", ordem: 2, ativo: true },
-    { id: "3", numero: "30+", label: "Ministérios", icon: "GiPrayer", ordem: 3, ativo: true },
-    { id: "4", numero: "1000+", label: "Vidas alcançadas", icon: "FiHeart", ordem: 4, ativo: true }
-  ],
+  valores: [],
+  pastores: [],
+  estatisticas: [],
   localizacao: {
     endereco: {
-      rua: "Rua da Igreja",
-      numero: "123",
-      complemento: "Sala 2",
-      bairro: "Centro",
-      cidade: "São Paulo",
-      estado: "SP",
-      cep: "12345-678"
+      rua: "",
+      numero: "",
+      complemento: "",
+      bairro: "",
+      cidade: "",
+      estado: "",
+      cep: ""
     },
-    horarios: [
-      { dia: "Domingo", horarios: ["09:00 - Escola Bíblica", "19:00 - Culto"] },
-      { dia: "Quarta-feira", horarios: ["20:00 - Culto de Oração"] }
-    ],
+    horarios: [],
     contato: {
-      telefone: "(11) 3333-4444",
-      email: "contato@igrejabaluarte.com",
-      whatsapp: "(11) 99999-9999"
+      telefone: "",
+      email: "",
+      whatsapp: ""
     },
     mapa: {
-      latitude: -23.5641234,
-      longitude: -46.6541234,
-      embed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.197496135465!2d-46.6541234!3d-23.5641234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDMzJzUxLjAiUyA0NsKwMzknMTUuMCJX!5e0!3m2!1spt-BR!2sbr!4v1234567890"
+      latitude: null,
+      longitude: null,
+      embed: ""
     }
   },
   cta: {
-    titulo: "Faça parte desta história",
-    descricao: "Venha nos conhecer, crescer conosco e fazer parte da família Baluarte",
+    titulo: "",
+    descricao: "",
     botao1: {
-      texto: "Entre em contato",
-      link: "/contacto"
+      texto: "",
+      link: ""
     },
     botao2: {
-      texto: "Conheça nossas atividades",
-      link: "/actividades"
+      texto: "",
+      link: ""
     },
-    ativo: true
+    ativo: false
   }
 };
 
@@ -294,7 +226,9 @@ const SecaoEditavel = ({
         </div>
       </div>
       <div className="p-6">
-        {children}
+        <fieldset disabled={disabled || !editando} className="min-w-0 border-0 p-0">
+          {children}
+        </fieldset>
       </div>
     </div>
   );
@@ -463,11 +397,12 @@ const ModalEditarValor = ({
 
 // Componente Principal
 export const ConteudoSobrePage = () => {
-  const [conteudo, setConteudo] = useState<ConteudoSobre>(conteudoMock);
+  const [conteudo, setConteudo] = useState<ConteudoSobre>(conteudoInicial);
   const [secaoEditando, setSecaoEditando] = useState<string | null>(null);
   const [modalValorAberto, setModalValorAberto] = useState(false);
   const [valorEditando, setValorEditando] = useState<Valor | undefined>();
   const [loading, setLoading] = useState(true);
+  const [conteudoCarregado, setConteudoCarregado] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -478,11 +413,13 @@ export const ConteudoSobrePage = () => {
     (async () => {
       setLoading(true);
       setLoadError("");
+      setConteudoCarregado(false);
       try {
         const res = await apiFetch("/admin/sobre", { signal: controller.signal });
         if (!res.ok) throw new Error("Falha ao carregar o conteúdo do Sobre.");
         const payload = (await res.json()) as SobreDto;
         setConteudo(payload as unknown as ConteudoSobre);
+        setConteudoCarregado(true);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setLoadError(err instanceof Error ? err.message : "Não foi possível carregar o conteúdo do Sobre.");
@@ -494,6 +431,7 @@ export const ConteudoSobrePage = () => {
   }, [reloadToken]);
 
   const handleSaveSecao = async (secao: string) => {
+    if (!conteudoCarregado || saving) return;
     setActionError("");
     setSaving(true);
     try {
@@ -531,7 +469,7 @@ export const ConteudoSobrePage = () => {
                 loading || saving ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >
-              Recarregar
+              {loadError ? "Tentar novamente" : "Recarregar"}
             </button>
             {loading && <span className="text-sm text-gray-500">Carregando...</span>}
             {loadError && <span className="text-sm text-red-600">{loadError}</span>}
@@ -546,7 +484,7 @@ export const ConteudoSobrePage = () => {
           editando={secaoEditando === 'historia'}
           onToggleEdit={() => setSecaoEditando(secaoEditando === 'historia' ? null : 'historia')}
           onSave={() => handleSaveSecao('historia')}
-          disabled={loading || saving}
+          disabled={loading || saving || !conteudoCarregado}
         >
           <div className="space-y-4">
             <InputComPreview
@@ -558,6 +496,9 @@ export const ConteudoSobrePage = () => {
               })}
             />
 
+            {conteudo.historia.descricao.length === 0 && (
+              <p className="text-sm text-gray-500">Nenhuma descrição registada.</p>
+            )}
             {conteudo.historia.descricao.map((paragrafo, index) => (
               <div key={index} className="flex gap-2">
                 <InputComPreview
@@ -622,9 +563,12 @@ export const ConteudoSobrePage = () => {
           editando={secaoEditando === 'valores'}
           onToggleEdit={() => setSecaoEditando(secaoEditando === 'valores' ? null : 'valores')}
           onSave={() => handleSaveSecao('valores')}
-          disabled={loading || saving}
+          disabled={loading || saving || !conteudoCarregado}
         >
           <div className="space-y-4">
+            {conteudo.valores.length === 0 && (
+              <p className="text-sm text-gray-500">Nenhum valor registado.</p>
+            )}
             {conteudo.valores.map((valor, index) => (
               <div key={valor.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                 <FiMove className="text-gray-400 cursor-move" />
@@ -675,9 +619,12 @@ export const ConteudoSobrePage = () => {
           editando={secaoEditando === 'pastores'}
           onToggleEdit={() => setSecaoEditando(secaoEditando === 'pastores' ? null : 'pastores')}
           onSave={() => handleSaveSecao('pastores')}
-          disabled={loading || saving}
+          disabled={loading || saving || !conteudoCarregado}
         >
           <div className="space-y-4">
+            {conteudo.pastores.length === 0 && (
+              <p className="text-sm text-gray-500">Nenhum pastor registado.</p>
+            )}
             {conteudo.pastores.map((pastor) => (
               <div key={pastor.id} className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
                 <img
@@ -714,7 +661,7 @@ export const ConteudoSobrePage = () => {
           editando={secaoEditando === 'localizacao'}
           onToggleEdit={() => setSecaoEditando(secaoEditando === 'localizacao' ? null : 'localizacao')}
           onSave={() => handleSaveSecao('localizacao')}
-          disabled={loading || saving}
+          disabled={loading || saving || !conteudoCarregado}
         >
           <div className="grid grid-cols-2 gap-4">
             <InputComPreview
@@ -771,7 +718,7 @@ export const ConteudoSobrePage = () => {
           editando={secaoEditando === 'cta'}
           onToggleEdit={() => setSecaoEditando(secaoEditando === 'cta' ? null : 'cta')}
           onSave={() => handleSaveSecao('cta')}
-          disabled={loading || saving}
+          disabled={loading || saving || !conteudoCarregado}
         >
           <div className="space-y-4">
             <InputComPreview
