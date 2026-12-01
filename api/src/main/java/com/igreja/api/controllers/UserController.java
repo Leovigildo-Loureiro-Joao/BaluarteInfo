@@ -5,7 +5,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,12 +13,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.beans.factory.annotation.Value;
 
-import com.igreja.api.components.JwUtil;
 import com.igreja.api.dto.user.GoogleAuthDto;
 import com.igreja.api.dto.user.UserDto;
 import com.igreja.api.dto.user.UserAdminUpdateDto;
@@ -29,6 +25,7 @@ import com.igreja.api.dto.user.UserRoleDto;
 import com.igreja.api.enums.UserStatus;
 import com.igreja.api.dto.user.UserDtoData;
 import com.igreja.api.dto.user.UserLoginDto;
+import com.igreja.api.dto.user.RefreshTokenRequest;
 import com.igreja.api.dto.mensage.MensagemUserDto;
 import com.igreja.api.dto.user.UserComentarioData;
 import com.igreja.api.dto.user.UserActividadeInscritaDto;
@@ -45,6 +42,7 @@ import com.igreja.api.services.EmailSenderService;
 import com.igreja.api.services.ComentarioService;
 import com.igreja.api.services.InscritosService;
 import com.igreja.api.services.UserDownloadService;
+import com.igreja.api.services.SessionService;
 
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -55,7 +53,6 @@ import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import io.jsonwebtoken.Claims;
 
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -68,7 +65,6 @@ public class UserController {
 
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
-    private final JwUtil jwtUtil;
     private final PasswordEncoder passwordEncoder;
     private final AdminAuditLogService adminAuditLogService;
     private final EmailSenderService mensagemService;
@@ -76,24 +72,21 @@ public class UserController {
     private final InscritosService inscritosService;
     private final UserDownloadService userDownloadService;
     private final GoogleOAuthService googleOAuthService;
-
-    @Value("${jwt.refresh-max-age-ms:604800000}")
-    private long refreshMaxAgeMs;
+    private final SessionService sessionService;
 
     public UserController(
             UserService userService,
             AuthenticationManager authenticationManager,
-            JwUtil jwtUtil,
             PasswordEncoder passwordEncoder,
             AdminAuditLogService adminAuditLogService,
             EmailSenderService mensagemService,
             ComentarioService comentarioService,
             InscritosService inscritosService,
             UserDownloadService userDownloadService,
-            GoogleOAuthService googleOAuthService) {
+            GoogleOAuthService googleOAuthService,
+            SessionService sessionService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
-        this.jwtUtil = jwtUtil;
         this.passwordEncoder = passwordEncoder;
         this.adminAuditLogService = adminAuditLogService;
         this.mensagemService = mensagemService;
@@ -101,14 +94,14 @@ public class UserController {
         this.inscritosService = inscritosService;
         this.userDownloadService = userDownloadService;
         this.googleOAuthService = googleOAuthService;
+        this.sessionService = sessionService;
     }
   
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody @Valid UserLoginDto userDto, HttpServletRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
+        authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(userDto.email(), userDto.password()));
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         UserModel user = userService.loadUserByEmail(userDto.email());
         if (user.getStatus() == UserStatus.PENDENTE) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta pendente de aprovação do administrador.");
@@ -116,50 +109,20 @@ public class UserController {
         if (user.getStatus() == UserStatus.BLOQUEADO) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta bloqueada pelo administrador.");
         }
-        String token = jwtUtil.generateToken(userDetails);
+        var tokens = sessionService.create(user);
         UserDtoData userData = userService.markLogin(user);
         if (user.getRoles() != null && user.getRoles().toUpperCase().contains("ADMIN")) {
             adminAuditLogService.log(user.getEmail(), "Login realizado",
                     "Acesso ao painel administrativo", resolveIp(request), AdminAuditType.SUCESSO);
         }
-        return ResponseEntity.ok(Map.of("token", token, "user", userData)); 
+        return ResponseEntity.ok(Map.of("token", tokens.token(), "refreshToken", tokens.refreshToken(), "user", userData)); 
     }
 
     @PostMapping("/auth/refresh")
-    public ResponseEntity<?> refreshToken(
-            @RequestHeader(value = "Authorization", required = false) String authorization) {
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token ausente.");
-        }
-
-        String rawToken = authorization.substring("Bearer ".length()).trim();
-        Claims claims = jwtUtil.parseClaimsAllowExpired(rawToken);
-        if (claims == null || claims.getSubject() == null || claims.getSubject().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido.");
-        }
-
-        if (claims.getIssuedAt() == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido.");
-        }
-
-        long now = System.currentTimeMillis();
-        long issuedAt = claims.getIssuedAt().getTime();
-        if (now - issuedAt > refreshMaxAgeMs) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sessão expirada. Faça login novamente.");
-        }
-
-        UserModel user = userService.loadUserByEmail(claims.getSubject());
-        if (user.getStatus() == UserStatus.PENDENTE) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta pendente de aprovação do administrador.");
-        }
-        if (user.getStatus() == UserStatus.BLOQUEADO) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta bloqueada pelo administrador.");
-        }
-
-        String token = jwtUtil.generateToken(userService.buildUserDetails(user));
-        return ResponseEntity.ok(Map.of("token", token));
+    public ResponseEntity<?> refreshToken(@RequestBody @Valid RefreshTokenRequest request) {
+        var tokens = sessionService.rotate(request.refreshToken());
+        return ResponseEntity.ok(Map.of("token", tokens.token(), "refreshToken", tokens.refreshToken()));
     }
-
     @PostMapping("/auth/google")
     public ResponseEntity<?> loginWithGoogle(@RequestBody @Valid GoogleAuthDto authDto, HttpServletRequest request) {
         var tokenInfo = googleOAuthService.verify(authDto.credential());
@@ -191,13 +154,13 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta bloqueada pelo administrador.");
         }
 
-        String token = jwtUtil.generateToken(userService.buildUserDetails(user));
+        var tokens = sessionService.create(user);
         UserDtoData userData = userService.markLogin(user);
         if (user.getRoles() != null && user.getRoles().toUpperCase().contains("ADMIN")) {
             adminAuditLogService.log(user.getEmail(), "Login Google realizado",
                     "Acesso ao painel administrativo", resolveIp(request), AdminAuditType.SUCESSO);
         }
-        return ResponseEntity.ok(Map.of("token", token, "user", userData));
+        return ResponseEntity.ok(Map.of("token", tokens.token(), "refreshToken", tokens.refreshToken(), "user", userData));
     }
 
     @PostMapping("/auth/register")
@@ -214,6 +177,7 @@ public class UserController {
 
     @PostMapping("/auth/logout")
     public ResponseEntity<?> logout(@AuthenticationPrincipal UserDetails userDetails) {
+        sessionService.revokeAllForUser(userDetails.getUsername());
         return ResponseEntity.ok(userService.markLogout(userDetails.getUsername()));
     }
 

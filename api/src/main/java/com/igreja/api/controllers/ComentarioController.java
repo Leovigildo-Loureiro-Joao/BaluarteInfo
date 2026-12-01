@@ -44,7 +44,7 @@ public class ComentarioController {
             @RequestBody @Valid ComentarioDto comentarioDto,
             @AuthenticationPrincipal UserDetails userDetails,
             HttpServletRequest request) {
-        var result = comentarioService.save(comentarioDto);
+        var result = comentarioService.save(comentarioDto, userDetails.getUsername());
         if (userDetails != null) {
             adminAuditLogService.log(userDetails.getUsername(), "Comentário publicado",
                     "Novo comentário criado", resolveIp(request), AdminAuditType.INFO);
@@ -58,7 +58,7 @@ public class ComentarioController {
             @RequestBody @Valid ComentarioDto comentarioDto,
             @AuthenticationPrincipal UserDetails userDetails,
             HttpServletRequest request) {
-        var result = comentarioService.edit(comentarioDto,id);
+        var result = comentarioService.edit(comentarioDto, id, userDetails.getUsername());
         if (userDetails != null) {
             adminAuditLogService.log(userDetails.getUsername(), "Comentário editado",
                     "Comentário ID " + id + " atualizado", resolveIp(request), AdminAuditType.INFO);
@@ -71,7 +71,7 @@ public class ComentarioController {
             @PathVariable("id") int id,
             @AuthenticationPrincipal UserDetails userDetails,
             HttpServletRequest request) {
-        comentarioService.delete(id);
+        comentarioService.delete(id, userDetails.getUsername());
         if (userDetails != null) {
             adminAuditLogService.log(userDetails.getUsername(), "Comentário removido",
                     "Comentário ID " + id + " removido", resolveIp(request), AdminAuditType.ALERTA);

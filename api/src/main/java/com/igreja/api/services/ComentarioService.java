@@ -57,8 +57,8 @@ public class ComentarioService {
     @Autowired
     private ArtigosRepository artigosRepository;
 
-    public ComentarioResult save(ComentarioDto dto){
-        UserModel user=userRepository.findById(dto.idUser()).orElseThrow(()-> new NoSuchElementException("Este user mão existe verifique se o id esta correto"));
+    public ComentarioResult save(ComentarioDto dto, String authenticatedEmail){
+        UserModel user=userRepository.findByEmail(authenticatedEmail).orElseThrow();
         ComentarioModel comentario= new ComentarioModel();
         var seccao=Seccao(dto).orElseThrow(()-> new NoSuchElementException("Este dado ja foi eliminado da base de dados"));
         BeanUtils.copyProperties(dto, comentario);
@@ -106,16 +106,24 @@ public class ComentarioService {
         return comentarioRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Lamentamos mas este comentario não existe na base dados"));
      }
 
-    public ComentarioResult edit(ComentarioDto dto,int id){
+    public ComentarioResult edit(ComentarioDto dto,int id, String authenticatedEmail){
         ComentarioModel comentario=findByid(id);
-        BeanUtils.copyProperties(dto, comentario);
+        requireOwner(comentario, authenticatedEmail);
+        comentario.setDescricao(dto.descricao());
         comentario.setDataPublicacao(LocalDate.now());
         return toResult(comentarioRepository.save(comentario));
     }
 
-    public void delete(int id){
+    public void delete(int id, String authenticatedEmail){
         ComentarioModel comentario=findByid(id);
+        requireOwner(comentario, authenticatedEmail);
         comentarioRepository.delete(comentario);
+    }
+
+    private void requireOwner(ComentarioModel comentario, String authenticatedEmail) {
+        if (comentario.getUser() == null || !comentario.getUser().getEmail().equalsIgnoreCase(authenticatedEmail)) {
+            throw new org.springframework.security.access.AccessDeniedException("Não pode alterar comentário de outro utilizador.");
+        }
     }
 
     public ComentarioDto analise(Analise analise) {
