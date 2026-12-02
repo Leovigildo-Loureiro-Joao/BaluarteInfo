@@ -40,7 +40,11 @@ public class EmailSenderService {
     @Value("${spring.mail.username}") // use spring.mail.username, não email.user!
     private String user;
 
-    private JavaMailSender mailSender;
+    private final JavaMailSender mailSender;
+
+    public EmailSenderService(JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
 
     public void enviarMensagem(MensagemDto mensagemDto) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();

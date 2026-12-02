@@ -73,6 +73,7 @@ public class SecurityConfig {
                         "/auth/recuperar_password", "/auth/redefinir_password").permitAll()
                 .requestMatchers("/public/inscritos/**").permitAll()
                 .requestMatchers("/public/mensagem/**").permitAll()
+                .requestMatchers("/public/contacto-mensagem").permitAll()
                 .requestMatchers("/public/sobre").permitAll()
                 .requestMatchers("/public/salvacao").permitAll()
                 .requestMatchers("/notificacao/**").permitAll()

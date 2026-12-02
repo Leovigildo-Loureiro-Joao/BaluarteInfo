@@ -97,46 +97,74 @@ export const ContactoPage = () => {
     ].filter((item) => typeof item.href === "string" && item.href.trim().length > 0);
   }, [contactConfig?.socials]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const validateForm = () => {
+    if (!formData.assunto.trim() || !formData.mensagem.trim()) {
+      setSubmitError("Preencha o assunto e a mensagem.");
+      return false;
+    }
+    if (!formData.nome.trim() || !formData.email.trim()) {
+      setSubmitError("Preencha o nome e o e-mail.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmitWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError("");
+    if (!validateForm()) {
+      setFormStatus("error");
+      setTimeout(() => setFormStatus("idle"), 3000);
+      return;
+    }
+
+    const whatsappNumber = contactConfig?.whatsapp || "+5511999999999";
+    const digits = whatsappNumber.replace(/[^\d]/g, "");
+    const linhas = [
+      "Olá, Igreja Baluarte!",
+      `Assunto: ${formData.assunto.trim()}`,
+      formData.nome.trim() ? `Nome: ${formData.nome.trim()}` : null,
+      formData.email.trim() ? `Email: ${formData.email.trim()}` : null,
+      formData.telefone.trim() ? `Telefone: ${formData.telefone.trim()}` : null,
+      "",
+      formData.mensagem.trim(),
+    ].filter((l): l is string => l !== null);
+    const text = encodeURIComponent(linhas.join("\n"));
+    const href = digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+
+    window.open(href, "_blank", "noopener,noreferrer");
+    setFormStatus("success");
+    setFormData((prev) => ({ ...prev, assunto: "", mensagem: "" }));
+    setTimeout(() => setFormStatus("idle"), 3000);
+  };
+
+  const handleSubmitEmail = async () => {
+    setSubmitError("");
+    if (!validateForm()) {
+      setFormStatus("error");
+      setTimeout(() => setFormStatus("idle"), 3000);
+      return;
+    }
     if (formStatus === "sending") return;
     setFormStatus("sending");
-    setSubmitError("");
-
     try {
-      if (!formData.assunto.trim() || !formData.mensagem.trim()) {
-        throw new Error("Preencha o assunto e a mensagem.");
-      }
-
-      if (isLoggedIn) {
-        const res = await apiFetch("/user/mensagem/send", {
-          method: "POST",
-          body: { assunto: formData.assunto.trim(), descricao: formData.mensagem.trim() },
-        });
-        if (!res.ok) throw new Error("Não foi possível enviar sua mensagem.");
-      } else {
-        if (!formData.nome.trim() || !formData.email.trim() || !formData.telefone.trim()) {
-          throw new Error("Preencha nome, e-mail e telefone.");
-        }
-        const res = await apiFetch("/public/mensagem/send", {
-          method: "POST",
-          body: {
-            nome: formData.nome.trim(),
-            email: formData.email.trim(),
-            telefone: formData.telefone.trim(),
-            assunto: formData.assunto.trim(),
-            descricao: formData.mensagem.trim(),
-          },
-        });
-        if (!res.ok) throw new Error("Não foi possível enviar sua mensagem.");
-      }
-
+      const res = await apiFetch("/public/contacto-mensagem", {
+        method: "POST",
+        body: {
+          nome: formData.nome.trim(),
+          email: formData.email.trim(),
+          telefone: formData.telefone.trim() || "-",
+          assunto: formData.assunto.trim(),
+          descricao: formData.mensagem.trim(),
+        },
+      });
+      if (!res.ok) throw new Error("Não foi possível enviar a sua mensagem.");
       setFormStatus("success");
       setFormData((prev) => ({ ...prev, assunto: "", mensagem: "" }));
       setTimeout(() => setFormStatus("idle"), 3000);
     } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Não foi possível enviar a sua mensagem.");
       setFormStatus("error");
-      setSubmitError(err instanceof Error ? err.message : "Não foi possível enviar sua mensagem.");
       setTimeout(() => setFormStatus("idle"), 3000);
     }
   };
@@ -317,9 +345,10 @@ export const ContactoPage = () => {
             transition={{ delay: 0.3 }}
           >
             <div className="bg-white rounded-2xl shadow-lg p-8">
-              <h2 className="text-2xl font-bold mb-6">Envie sua Mensagem</h2>
+              <h2 className="text-2xl font-bold mb-2">Envie sua Mensagem</h2>
+              <p className="text-sm text-gray-500 mb-6">Envie pelo WhatsApp ou, se preferir, por email para a igreja.</p>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmitWhatsApp} className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   {/* Nome */}
                   <div>
@@ -430,28 +459,34 @@ export const ContactoPage = () => {
                 )}
 
                 {/* Botão de envio */}
-                <button
-                  type="submit"
-                  disabled={formStatus === 'sending'}
-                  className="w-full bg-primary text-white py-4 rounded-xl font-semibold hover:bg-primary-dark transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group"
-                >
-                  {formStatus === 'sending' ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Enviando...
-                    </>
-                  ) : formStatus === 'success' ? (
-                    <>
-                      <FiCheckCircle className="text-green-300" />
-                      Mensagem Enviada!
-                    </>
-                  ) : (
-                    <>
-                      Enviar Mensagem
-                      <FiSend className="group-hover:translate-x-1 transition-transform" />
-                    </>
-                  )}
-                </button>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <button
+                    type="submit"
+                    disabled={formStatus === 'sending'}
+                    className="w-full bg-[#25D366] text-white py-4 rounded-xl font-semibold hover:bg-[#1ebe5d] transition-all disabled:opacity-60 flex items-center justify-center gap-2 group"
+                  >
+                    <LiaWhatsapp size={22} />
+                    Enviar pelo WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSubmitEmail}
+                    disabled={formStatus === 'sending'}
+                    className="w-full bg-primary text-white py-4 rounded-xl font-semibold hover:bg-primary-dark transition-all disabled:opacity-60 flex items-center justify-center gap-2 group"
+                  >
+                    {formStatus === 'sending' ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        A enviar...
+                      </>
+                    ) : (
+                      <>
+                        <FiMail size={20} />
+                        Enviar por Email
+                      </>
+                    )}
+                  </button>
+                </div>
 
                 {/* Mensagem de sucesso/erro */}
                 {formStatus === 'success' && (
@@ -461,18 +496,7 @@ export const ContactoPage = () => {
                     className="p-4 bg-green-50 text-green-600 rounded-xl flex items-center gap-2"
                   >
                     <FiCheckCircle />
-                    Sua mensagem foi enviada com sucesso! Em breve entraremos em contato.
-                  </motion.div>
-                )}
-
-                {formStatus === 'error' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 bg-red-50 text-red-600 rounded-xl flex items-center gap-2"
-                  >
-                    <FiAlertCircle />
-                    Ocorreu um erro ao enviar. Por favor, tente novamente.
+                    Mensagem enviada com sucesso. Se escolheu WhatsApp, basta concluir o envio na app.
                   </motion.div>
                 )}
               </form>

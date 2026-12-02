@@ -2,14 +2,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiMail, FiMenu, FiX, FiLogIn } from "react-icons/fi";
+import { FiMenu, FiX, FiLogIn } from "react-icons/fi";
 import { icone, perfil } from "../../assets/Assets";
 import Navbar from "./NavBar";
 import { getAuthToken, getStoredUser } from "../../utils/auth";
-
-type HeaderProps = {
-  onOpenMensagens?: () => void;
-};
 
 const navItems = [
   { path: "/", label: "Início" },
@@ -20,7 +16,7 @@ const navItems = [
   { path: "/contacto", label: "Contacto" },
 ];
 
-export const Header = ({ onOpenMensagens }: HeaderProps) => {
+export const Header = () => {
   const location = useLocation();
   const storedUser = getStoredUser();
   const isAuthenticated = Boolean(getAuthToken() || storedUser);
@@ -84,28 +80,16 @@ export const Header = ({ onOpenMensagens }: HeaderProps) => {
             </div>
 
             {isAuthenticated && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onOpenMensagens?.()}
-                  className="group rounded-full border border-white/20 p-2 text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  aria-label="Abrir minhas mensagens"
-                >
-                  <FiMail className="w-5 h-5 transition-transform group-hover:scale-110" />
-                </button>
-
-                {/* Perfil */}
-                <Link 
-                  to={profileLink} 
-                  className="block transition-transform hover:scale-105 ring-2 ring-white/50 rounded-full"
-                >
-                  <img 
-                    src={profileImage} 
-                    className="w-10 h-10 rounded-full object-cover"
-                    alt="Perfil" 
-                  />
-                </Link>
-              </>
+              <Link 
+                to={profileLink} 
+                className="block transition-transform hover:scale-105 ring-2 ring-white/50 rounded-full"
+              >
+                <img 
+                  src={profileImage} 
+                  className="w-10 h-10 rounded-full object-cover"
+                  alt="Perfil" 
+                />
+              </Link>
             )}
 
             {!isAuthenticated && (
@@ -194,17 +178,7 @@ export const Header = ({ onOpenMensagens }: HeaderProps) => {
                       <div className="text-white font-semibold truncate">{storedUser?.nome || "Minha conta"}</div>
                       <div className="text-white/70 text-xs truncate">{storedUser?.email || ""}</div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        onOpenMensagens?.();
-                      }}
-                      className="rounded-xl border border-white/10 p-2 text-white hover:bg-white/10"
-                      aria-label="Abrir minhas mensagens"
-                    >
-                      <FiMail className="w-5 h-5" />
-                    </button>
+
                   </div>
                 )}
 

@@ -16,13 +16,17 @@ import com.igreja.api.dto.config.AdminConfigDto;
 import com.igreja.api.dto.config.CarouselItemDto;
 import com.igreja.api.dto.config.ConfiguracaoDto;
 import com.igreja.api.dto.config.PublicContactConfigDto;
+import com.igreja.api.dto.mensage.MensagemPublicDto;
 import com.igreja.api.services.CloudDinaryService;
 import com.igreja.api.services.ConfigService;
+import com.igreja.api.services.EmailSenderService;
 import com.igreja.api.services.AdminAuditLogService;
 import com.igreja.api.enums.AdminAuditType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.mail.MessagingException;
+import org.springframework.beans.factory.annotation.Value;
 
 import jakarta.validation.Valid;
 
@@ -32,12 +36,17 @@ public class ConfigController {
     private final ConfigService cpConfigService;
     private final CloudDinaryService cloudinaryService;
     private final AdminAuditLogService adminAuditLogService;
+    private final EmailSenderService emailSenderService;
+
+    @Value("${spring.mail.username}")
+    private String igrejaEmail;
 
     public ConfigController(ConfigService cpConfigService, CloudDinaryService cloudinaryService,
-            AdminAuditLogService adminAuditLogService) {
+            AdminAuditLogService adminAuditLogService, EmailSenderService emailSenderService) {
         this.cpConfigService = cpConfigService;
         this.cloudinaryService = cloudinaryService;
         this.adminAuditLogService = adminAuditLogService;
+        this.emailSenderService = emailSenderService;
     }
 
      @PutMapping("/admin/config/edit")
@@ -79,6 +88,18 @@ public class ConfigController {
     @GetMapping("/public/contacto-config")
     public ResponseEntity<PublicContactConfigDto> publicContactConfig() {
         return ResponseEntity.ok(cpConfigService.publicContactConfig());
+    }
+
+    @PostMapping("/public/contacto-mensagem")
+    public ResponseEntity<?> enviarContactoMensagem(@RequestBody @Valid MensagemPublicDto dto) throws MessagingException {
+        String assunto = "[Contacto Site] " + dto.assunto().trim();
+        String corpo = "Nome: " + dto.nome().trim()
+                + "\nEmail: " + dto.email().trim()
+                + "\nTelefone: " + dto.telefone().trim()
+                + "\n\nMensagem:\n" + dto.descricao().trim();
+        // destina à igreja; EmailSenderService.enviarMensagem usa (descricao, assunto, destino)
+        emailSenderService.enviarMensagem(new com.igreja.api.dto.mensage.MensagemDto(corpo, assunto, igrejaEmail));
+        return ResponseEntity.accepted().build();
     }
 
     @PutMapping("/admin/config/app")
