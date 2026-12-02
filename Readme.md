@@ -67,6 +67,16 @@ mvn spring-boot:run -f api/pom.xml \
   -Dspring-boot.run.jvmArguments="-Xms256m -Xmx512m"
   ```
 
+## Deploy no Render
+
+O frontend e a API comunicam através de `/api` no mesmo domínio do site. O serviço Docker
+do frontend encaminha esses pedidos para `baluarte-api.onrender.com` e ajusta o caminho
+dos cookies de autenticação, evitando depender de cookies de terceiros do browser.
+
+No Render, configura `VITE_GOOGLE_CLIENT_ID` no serviço `baluarte-web` com o mesmo ID
+público configurado como `GOOGLE_CLIENT_ID` no serviço `baluarte-api`. Não definas
+`VITE_API_URL` para o domínio direto da API no frontend publicado.
+
 
 
 ## 🙏 Agradecimentos
@@ -81,4 +91,3 @@ A Deus, por ter despertado a visão e mantido acesa a chama da motivação — m
 > “Programar para Deus é mais do que código — é plantar presença no digital onde vidas podem ser tocadas.”  
 >  
 > — *Leovigildo João, Fase do Flow, Junho 2025*
-

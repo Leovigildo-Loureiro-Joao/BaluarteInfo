@@ -22,7 +22,7 @@ const loadGoogleScript = () =>
 const GoogleAuthButton = ({ onCredential, text = 'continue_with' }) => {
   const buttonRef = useRef(null);
   const [error, setError] = useState('');
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || window.__BALUARTE_CONFIG__?.googleClientId;
 
   useEffect(() => {
     let isMounted = true;

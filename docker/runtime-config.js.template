@@ -1,0 +1,3 @@
+window.__BALUARTE_CONFIG__ = {
+  googleClientId: "${VITE_GOOGLE_CLIENT_ID}",
+};
