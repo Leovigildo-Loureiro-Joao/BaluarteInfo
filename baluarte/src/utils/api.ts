@@ -4,6 +4,17 @@ export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:80
 const REFRESH_PATH = '/auth/refresh';
 let refreshInFlight = null;
 
+const logAuthDiagnostic = (message, details) => {
+  if (import.meta.env.DEV) {
+    console.info(`[auth] ${message}`, details);
+  }
+};
+
+const getCookieDiagnostics = (response) => ({
+  accessCookieReceivedByApi: response.headers.get('X-Auth-Access-Cookie-Present'),
+  refreshCookieReceivedByApi: response.headers.get('X-Auth-Refresh-Cookie-Present'),
+});
+
 const refreshAuthToken = async () => {
   if (!getAuthToken()) return false;
   if (refreshInFlight) return refreshInFlight;
@@ -13,8 +24,16 @@ const refreshAuthToken = async () => {
         method: 'POST',
         credentials: 'include',
       });
+      logAuthDiagnostic('Refresh response received.', {
+        status: response.status,
+        ok: response.ok,
+        ...getCookieDiagnostics(response),
+      });
       return response.ok;
-    } catch {
+    } catch (error) {
+      if (import.meta.env.DEV) {
+        console.warn('[auth] Refresh request failed before receiving a response.', error);
+      }
       return false;
     } finally {
       refreshInFlight = null;
@@ -41,6 +60,18 @@ const doFetch = async (path, options = {}) => {
 
 export const apiFetch = async (path, options = {}) => {
   const response = await doFetch(path, options);
+  if (path === '/auth/login' || path === '/auth/google') {
+    logAuthDiagnostic('Login response received; token cookies are managed by the browser.', {
+      status: response.status,
+      ok: response.ok,
+    });
+  }
+  if (response.status === 401 && path !== REFRESH_PATH) {
+    logAuthDiagnostic('API rejected the request.', {
+      path,
+      ...getCookieDiagnostics(response),
+    });
+  }
   const shouldTryRefresh =
     response.status === 401 &&
     path !== REFRESH_PATH &&

@@ -68,6 +68,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String path = request.getServletPath();
+        response.setHeader("X-Auth-Access-Cookie-Present",
+                Boolean.toString(authCookies.getAccessToken(request) != null));
+        response.setHeader("X-Auth-Refresh-Cookie-Present",
+                Boolean.toString(authCookies.getRefreshToken(request) != null));
 
         if (isStateChangingMethod(request.getMethod())
                 && authCookies.hasAuthCookie(request)

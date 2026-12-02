@@ -115,7 +115,12 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "Origin"));
-        configuration.setExposedHeaders(Arrays.asList("Authorization", "X-Inscricao-Id", "Content-Disposition"));
+        configuration.setExposedHeaders(Arrays.asList(
+                "Authorization",
+                "X-Inscricao-Id",
+                "Content-Disposition",
+                "X-Auth-Access-Cookie-Present",
+                "X-Auth-Refresh-Cookie-Present"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
