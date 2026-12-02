@@ -51,7 +51,7 @@ services:
   # Frontend (React/Vite) com proxy same-origin para a API
   # ---------------------------------------------------------------
   - type: web
-    name: baluarte-web
+    name: baluarte-web-proxy
     runtime: docker
     dockerfilePath: ./docker/render-web.Dockerfile
     dockerContext: .
