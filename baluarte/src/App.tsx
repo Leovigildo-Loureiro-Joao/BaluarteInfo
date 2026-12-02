@@ -12,6 +12,8 @@ import { ArtigoDetalhe } from './pages/Artigos/ArtigosDetails'
 import { ContactoPage } from './pages/Contacto'
 import { SalvacaoPage } from './pages/Salvacao/Salvacao'
 import { SalvacaoEditAdminPage } from './pages/Salvacao/SalvacaoEditAdmin'
+import { PrivacidadePage } from './pages/Privacidade/Privacidade'
+import { TermosPage } from './pages/Termos/Termos'
 import Login from './pages/Auth/Login'
 import Register from './pages/Auth/Register'
 import { DashboardPage } from './pages/Admin/Dashboard'
@@ -52,6 +54,8 @@ function App() {
           <Route path="artigos/:id" element={<ArtigoDetalhe />} />
           <Route path="salvacao" element={<SalvacaoPage />} />
           <Route path="contacto" element={<ContactoPage />} />
+          <Route path="privacidade" element={<PrivacidadePage />} />
+          <Route path="termos" element={<TermosPage />} />
           
         </Route>
         <Route path="/auth" element={<AuthLayout />}>
