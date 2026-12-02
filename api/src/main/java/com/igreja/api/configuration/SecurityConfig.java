@@ -120,7 +120,8 @@ public class SecurityConfig {
                 "X-Inscricao-Id",
                 "Content-Disposition",
                 "X-Auth-Access-Cookie-Present",
-                "X-Auth-Refresh-Cookie-Present"));
+                "X-Auth-Refresh-Cookie-Present",
+                "X-Auth-Cookies-Set"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

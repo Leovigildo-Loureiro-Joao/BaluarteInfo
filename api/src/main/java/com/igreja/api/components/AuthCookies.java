@@ -39,11 +39,13 @@ public class AuthCookies {
     public void writeTokens(HttpServletResponse response, String accessToken, String refreshToken) {
         response.addHeader("Set-Cookie", cookie(ACCESS_COOKIE, accessToken, "/", accessMaxAgeMs).toString());
         response.addHeader("Set-Cookie", cookie(REFRESH_COOKIE, refreshToken, "/auth", refreshMaxAgeMs).toString());
+        response.setHeader("X-Auth-Cookies-Set", "access,refresh");
     }
 
     public void clear(HttpServletResponse response) {
         response.addHeader("Set-Cookie", cookie(ACCESS_COOKIE, "", "/", 0).toString());
         response.addHeader("Set-Cookie", cookie(REFRESH_COOKIE, "", "/auth", 0).toString());
+        response.setHeader("X-Auth-Cookies-Set", "cleared");
     }
 
     public String getAccessToken(HttpServletRequest request) {
