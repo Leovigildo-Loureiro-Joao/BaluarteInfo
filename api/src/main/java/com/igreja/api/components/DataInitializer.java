@@ -1,6 +1,8 @@
 package com.igreja.api.components;
 
 import java.time.LocalDateTime;
+import org.springframework.beans.factory.annotation.Value;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -25,11 +27,16 @@ public class DataInitializer implements CommandLineRunner{
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Value("${app.password.value:123456789}") 
+    private String appPassword;
+    @Value("${app.email.value:baluartecomunidade1@gmail.com}") 
+    private String appEmail;
+
     @Override 
     public void run(String... args) throws Exception {
         ////System.out.println("Initializing data..."); 
         if (userRepository.count() == 0) {
-            UserModel admin = new UserModel("admin", passwordEncoder.encode("1234"),"leovigildojoao902@gmail.com", "ADMIN,USER");
+            UserModel admin = new UserModel("admin", passwordEncoder.encode(appPassword), appEmail, "ADMIN,USER");
             admin.setStatus(UserStatus.ATIVO);
             admin.setAprovadoPor("system");
             admin.setDataCadastro(LocalDateTime.now());
