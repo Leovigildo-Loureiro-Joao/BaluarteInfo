@@ -20,6 +20,7 @@ import com.igreja.api.dto.user.UserDtoData;
 import com.igreja.api.dto.user.UserProfileDto;
 import com.igreja.api.enums.UserStatus;
 import com.igreja.api.models.UserModel;
+import com.igreja.api.security.AuthenticatedUser;
 import com.igreja.api.repositories.UserRepository;
 import com.igreja.api.utils.AvatarUtils;
 import com.igreja.api.utils.PageableLimits;
@@ -326,11 +327,12 @@ public class UserService implements UserDetailsService{
     }
 
     public UserDetails buildUserDetails(UserModel user) {
-        return User.builder()
+        UserDetails delegate = User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .roles(Roles(user))
                 .build();
+        return new AuthenticatedUser(user.getId(), delegate);
     }
 
     private UserDtoData toDto(UserModel user) {

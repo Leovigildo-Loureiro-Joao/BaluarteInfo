@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.igreja.api.services.NotificacaoService;
+import com.igreja.api.components.RlsSystemContext;
 
 @DisallowConcurrentExecution
 public class NotificacaoCleanupJob implements InterruptableJob {
@@ -25,11 +26,12 @@ public class NotificacaoCleanupJob implements InterruptableJob {
 
     @Autowired
     private NotificacaoService notificacaoService;
+    @Autowired private RlsSystemContext rlsSystemContext;
 
     @Override
     public void execute(JobExecutionContext context) throws JobExecutionException {
         try {
-            var cleaned = notificacaoService.cleanupConfigured();
+            var cleaned = rlsSystemContext.call(notificacaoService::cleanupConfigured);
             cleaned.ifPresent(count -> log.info("Cleanup de notificações (job): {} removidas.", count));
         } catch (Exception e) {
             log.error("Falha no cleanup de notificações.", e);

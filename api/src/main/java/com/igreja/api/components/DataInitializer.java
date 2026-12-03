@@ -27,6 +27,9 @@ public class DataInitializer implements CommandLineRunner{
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private RlsSystemContext rlsSystemContext;
+
     @Value("${app.password.value:123456789}") 
     private String appPassword;
     @Value("${app.email.value:baluartecomunidade1@gmail.com}") 
@@ -34,16 +37,17 @@ public class DataInitializer implements CommandLineRunner{
 
     @Override 
     public void run(String... args) throws Exception {
-        ////System.out.println("Initializing data..."); 
-        if (userRepository.count() == 0) {
-            UserModel admin = new UserModel("admin", passwordEncoder.encode(appPassword), appEmail, "ADMIN,USER");
-            admin.setStatus(UserStatus.ATIVO);
-            admin.setAprovadoPor("system");
-            admin.setDataCadastro(LocalDateTime.now());
-            admin.setDataAprovacao(LocalDateTime.now());
-            userRepository.save(admin);
-        }
-        configService.ensureDefaults();
+        rlsSystemContext.run(() -> {
+            if (userRepository.count() == 0) {
+                UserModel admin = new UserModel("admin", passwordEncoder.encode(appPassword), appEmail, "ADMIN,USER");
+                admin.setStatus(UserStatus.ATIVO);
+                admin.setAprovadoPor("system");
+                admin.setDataCadastro(LocalDateTime.now());
+                admin.setDataAprovacao(LocalDateTime.now());
+                userRepository.save(admin);
+            }
+            configService.ensureDefaults();
+        });
     }
 
 

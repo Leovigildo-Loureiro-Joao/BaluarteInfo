@@ -31,12 +31,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwUtil jwtUtil;
     private final ObjectMapper objectMapper;
     private final AuthCookies authCookies;
+    private final RlsSystemContext rlsSystemContext;
 
-    public JwtAuthenticationFilter(UserService userDetailsService, JwUtil jwtUtil, ObjectMapper objectMapper, AuthCookies authCookies) {
+    public JwtAuthenticationFilter(UserService userDetailsService, JwUtil jwtUtil, ObjectMapper objectMapper,
+            AuthCookies authCookies, RlsSystemContext rlsSystemContext) {
         this.userDetailsService = userDetailsService;
         this.jwtUtil = jwtUtil;
         this.objectMapper = objectMapper;
         this.authCookies = authCookies;
+        this.rlsSystemContext = rlsSystemContext;
     }
 
     // Rotas que não precisam de autenticação JWT
@@ -112,7 +115,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserModel userModel;
             try {
-                userModel = userDetailsService.loadUserByEmail(username);
+                userModel = rlsSystemContext.call(() -> userDetailsService.loadUserByEmail(username));
             } catch (UsernameNotFoundException ex) {
                 writeErrorResponse(
                         response,

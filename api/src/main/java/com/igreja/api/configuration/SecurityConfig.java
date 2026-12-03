@@ -18,11 +18,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.igreja.api.components.JwtAuthenticationFilter;
+import com.igreja.api.components.RlsIdentityFilter;
 import com.igreja.api.components.RestAccessDeniedHandler;
 import com.igreja.api.components.RestAuthenticationEntryPoint;
 import com.igreja.api.services.UserService;
@@ -34,16 +36,19 @@ public class SecurityConfig {
     private String allowedOrigins;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RlsIdentityFilter rlsIdentityFilter;
     private final UserService userService;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
+            RlsIdentityFilter rlsIdentityFilter,
             UserService userService,
             RestAuthenticationEntryPoint authenticationEntryPoint,
             RestAccessDeniedHandler accessDeniedHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.rlsIdentityFilter = rlsIdentityFilter;
         this.userService = userService;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
@@ -99,9 +104,17 @@ public class SecurityConfig {
                 .requestMatchers("/test/**").permitAll()
                 .anyRequest().authenticated())
             .authenticationProvider(authenticationProvider)
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(rlsIdentityFilter, JwtAuthenticationFilter.class);
         
         return http.build();
+    }
+
+    @Bean
+    public FilterRegistrationBean<RlsIdentityFilter> rlsIdentityFilterRegistration(RlsIdentityFilter filter) {
+        FilterRegistrationBean<RlsIdentityFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean

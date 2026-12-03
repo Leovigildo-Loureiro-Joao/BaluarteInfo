@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.igreja.api.services.NotificacaoService;
+import com.igreja.api.components.RlsSystemContext;
 
 @DisallowConcurrentExecution
 public class VistosJob implements InterruptableJob {
@@ -18,6 +19,7 @@ public class VistosJob implements InterruptableJob {
 
     @Autowired
     private NotificacaoService notificacaoService;
+    @Autowired private RlsSystemContext rlsSystemContext;
 
     @Override
     public void interrupt() throws UnableToInterruptJobException {
@@ -27,7 +29,7 @@ public class VistosJob implements InterruptableJob {
     @Override
     public void execute(JobExecutionContext context) throws JobExecutionException {
         try {
-            notificacaoService.notifyVistos();
+            rlsSystemContext.run(() -> notificacaoService.notifyVistos());
         } catch (Exception e) {
             log.error("Falha ao executar job de notificações de vistos.", e);
             throw new JobExecutionException("Falha ao executar job de vistos.", e, false);

@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.igreja.api.services.NotificacaoService;
+import com.igreja.api.components.RlsSystemContext;
 
 @Configuration
 public class NotificacaoCleanupRunner {
@@ -18,10 +19,10 @@ public class NotificacaoCleanupRunner {
     private boolean runOnStartup;
 
     @Bean
-    ApplicationRunner notificacaoCleanupOnStartup(NotificacaoService notificacaoService) {
+    ApplicationRunner notificacaoCleanupOnStartup(NotificacaoService notificacaoService, RlsSystemContext rlsSystemContext) {
         return args -> {
             if (!runOnStartup) return;
-            var cleaned = notificacaoService.cleanupConfigured();
+            var cleaned = rlsSystemContext.call(notificacaoService::cleanupConfigured);
             cleaned.ifPresent(count -> log.info("Cleanup de notificações (startup): {} removidas.", count));
         };
     }

@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.igreja.api.services.NotificacaoService;
+import com.igreja.api.components.RlsSystemContext;
 
 @DisallowConcurrentExecution
 public class LembreteJob implements InterruptableJob {
@@ -18,6 +19,7 @@ public class LembreteJob implements InterruptableJob {
 
     @Autowired
     private NotificacaoService notificacaoService;
+    @Autowired private RlsSystemContext rlsSystemContext;
 
     @Override
     public void interrupt() throws UnableToInterruptJobException {
@@ -27,7 +29,7 @@ public class LembreteJob implements InterruptableJob {
     @Override
     public void execute(JobExecutionContext context) throws JobExecutionException {
         try {
-            notificacaoService.notifyActividadeLembrete();
+            rlsSystemContext.run(() -> notificacaoService.notifyActividadeLembrete());
         } catch (Exception e) {
             log.error("Falha ao executar job de lembrete de actividade.", e);
             throw new JobExecutionException("Falha ao executar job de lembrete.", e, false);
