@@ -49,7 +49,7 @@ const doFetch = async (path, options = {}) => {
   }
   return fetch(API_BASE_URL + path, {
     ...options,
-    credentials: 'include',
+    credentials: options.credentials ?? 'include',
     headers,
     body,
   });
@@ -76,6 +76,7 @@ export const apiFetch = async (path, options = {}) => {
     path !== REFRESH_PATH &&
     !['/auth/login', '/auth/register', '/auth/google'].includes(path) &&
     !options.__retry &&
+    options.credentials !== 'omit' &&
     Boolean(getAuthToken());
 
   if (!shouldTryRefresh) return response;

@@ -85,6 +85,7 @@ public class SecurityConfig {
                 // Views de mídia (contabiliza após 30s) não depende de autenticação no MVP.
                 .requestMatchers(HttpMethod.POST, "/user/midia/*/view", "/user/me/midia/*/view").permitAll()
                 .requestMatchers(HttpMethod.POST, "/user/me/download/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/user/actividade/*/favorito").permitAll()
                 .requestMatchers(HttpMethod.GET,
                         "/user/home/**",
                         "/user/actividade",

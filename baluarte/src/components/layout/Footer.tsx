@@ -123,13 +123,10 @@ export const Footer = () => {
             <ul className="space-y-3">
               {ministerios.map((item, index) => (
                 <li key={index}>
-                  <Link 
-                    to="/ministerios"
-                    className="flex items-center gap-2 hover:text-primary transition-colors"
-                  >
+                  <span className="flex items-center gap-2">
                     <FiChevronRight className="text-primary text-sm" />
                     {item}
-                  </Link>
+                  </span>
                 </li>
               ))}
             </ul>

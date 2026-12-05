@@ -52,7 +52,7 @@ const readApiErrorMessage = async (res: Response, fallback: string) => {
 };
 
 // Modal de Inscrição (convidado / convidar alguém) via endpoint público.
-const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary; onClose: () => void }) => {
+const InscricaoForm = ({ actividade, onClose, onRegistered }: { actividade: ActividadeSummary; onClose: () => void; onRegistered: () => void }) => {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -84,6 +84,7 @@ const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary;
     try {
       const res = await apiFetch(`/public/inscritos/${inscricaoId}/pdf?email=${encodeURIComponent(formData.email)}`, {
         method: "GET",
+        credentials: "omit",
         headers: { Accept: "application/pdf" },
       });
       if (!res.ok) {
@@ -121,6 +122,7 @@ const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary;
         try {
           const res = await apiFetch(`/public/inscritos/${Number(actividade.id)}`, {
             method: "POST",
+            credentials: "omit",
             headers: {
               Accept: "image/png",
             },
@@ -143,6 +145,7 @@ const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary;
           const blobUrl = URL.createObjectURL(blob);
           setQrBlobUrl(blobUrl);
           setStep(3);
+          onRegistered();
         } catch (err) {
           const msg = err instanceof Error ? err.message : "Não foi possível gerar o QR da inscrição.";
           setSubmitError(msg || "Não foi possível gerar o QR da inscrição.");
@@ -158,7 +161,7 @@ const InscricaoForm = ({ actividade, onClose }: { actividade: ActividadeSummary;
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="bg-white rounded-2xl shadow-xl p-6 max-w-lg w-full mx-4"
+      className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-4rem)] sm:p-6"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between mb-5">
@@ -325,7 +328,7 @@ const InscricaoContaModal = ({
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="bg-white rounded-2xl shadow-xl p-6 max-w-lg w-full mx-4"
+      className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-4rem)] sm:p-6"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between mb-5 print:hidden">
@@ -753,6 +756,7 @@ export const ActividadeDetalhe = () => {
         if (prev) URL.revokeObjectURL(prev);
         return url;
       });
+      setActividade((prev) => prev ? { ...prev, inscritos: (prev.inscritos ?? 0) + 1 } : prev);
       setShowInscricaoConta(true);
     } catch (err) {
       setInscricaoContaError(err instanceof Error ? err.message : "Não foi possível concluir a inscrição.");
@@ -1274,10 +1278,14 @@ export const ActividadeDetalhe = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6"
             onClick={() => setShowInscricao(false)}
           >
-            <InscricaoForm actividade={actividade} onClose={() => setShowInscricao(false)} />
+            <InscricaoForm
+              actividade={actividade}
+              onClose={() => setShowInscricao(false)}
+              onRegistered={() => setActividade((prev) => prev ? { ...prev, inscritos: (prev.inscritos ?? 0) + 1 } : prev)}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -1288,7 +1296,7 @@ export const ActividadeDetalhe = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6"
             onClick={() => setShowInscricaoConta(false)}
           >
             <InscricaoContaModal
