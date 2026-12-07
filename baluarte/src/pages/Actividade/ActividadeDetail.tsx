@@ -161,7 +161,7 @@ const InscricaoForm = ({ actividade, onClose, onRegistered }: { actividade: Acti
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-4rem)] sm:p-6"
+      className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-4rem)] sm:p-6"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between mb-5">
@@ -314,10 +314,12 @@ const InscricaoForm = ({ actividade, onClose, onRegistered }: { actividade: Acti
 const InscricaoContaModal = ({
   actividade,
   qrBlobUrl,
+  inscricaoId,
   onClose,
 }: {
   actividade: ActividadeSummary;
   qrBlobUrl: string;
+  inscricaoId: number | null;
   onClose: () => void;
 }) => {
   const cartaoRef = useRef<CartaoInscricaoHandle>(null);
@@ -349,6 +351,7 @@ const InscricaoContaModal = ({
 
         <CartaoInscricao
           ref={cartaoRef}
+          inscricaoId={inscricaoId}
           titulo={actividade.titulo}
           tema={actividade.tema}
           dataEvento={actividade.dataEvento}
@@ -396,6 +399,7 @@ export const ActividadeDetalhe = () => {
   const [inscricaoContaBusy, setInscricaoContaBusy] = useState(false);
   const [inscricaoContaError, setInscricaoContaError] = useState("");
   const [inscricaoContaQrUrl, setInscricaoContaQrUrl] = useState<string>("");
+  const [inscricaoContaId, setInscricaoContaId] = useState<number | null>(null);
   const [isLiked, setIsLiked] = useState(false);
   const [likeBusy, setLikeBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<"sobre" | "programacao" | "comentarios" | "edicoes" | "galeria">("sobre");
@@ -750,6 +754,8 @@ export const ActividadeDetalhe = () => {
         const msg = await readApiErrorMessage(res, "Não foi possível concluir a inscrição.");
         throw new Error(msg || "Não foi possível concluir a inscrição.");
       }
+      const headerId = Number(res.headers.get("X-Inscricao-Id") || "");
+      setInscricaoContaId(Number.isFinite(headerId) && headerId > 0 ? headerId : null);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       setInscricaoContaQrUrl((prev) => {
@@ -1302,6 +1308,7 @@ export const ActividadeDetalhe = () => {
             <InscricaoContaModal
               actividade={actividade}
               qrBlobUrl={inscricaoContaQrUrl}
+              inscricaoId={inscricaoContaId}
               onClose={() => setShowInscricaoConta(false)}
             />
           </motion.div>

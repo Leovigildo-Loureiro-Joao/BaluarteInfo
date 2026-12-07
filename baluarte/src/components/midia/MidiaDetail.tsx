@@ -51,17 +51,49 @@ const audioTypeInfo: Record<string, { label: string, icon: any, color: string }>
   ANNOUNCEMENT: { label: "Aviso", icon: GiMegaphone, color: "bg-red-500" },
 };
 
+const downloadMediaFile = (src: string, title: string) => {
+  const mediaUrl = new URL(src, window.location.href);
+  const uploadMarker = "/upload/";
+  const uploadIndex = mediaUrl.pathname.indexOf(uploadMarker);
+  const sourceFilename = mediaUrl.pathname.split("/").pop() || "";
+  const extension = sourceFilename.match(/\.[a-z0-9]{2,5}$/i)?.[0] || "";
+  const filename = title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "midia";
+
+  if (mediaUrl.hostname.endsWith("cloudinary.com") && uploadIndex >= 0) {
+    const uploadPathStart = uploadIndex + uploadMarker.length;
+    const remainingPath = mediaUrl.pathname.slice(uploadPathStart);
+    const alreadyAttachment = remainingPath.split("/").some((part) => part === "fl_attachment" || part.startsWith("fl_attachment:"));
+    if (!alreadyAttachment) {
+      mediaUrl.pathname = `${mediaUrl.pathname.slice(0, uploadPathStart)}fl_attachment:${filename}${extension}/${remainingPath}`;
+    }
+  }
+
+  const anchor = document.createElement("a");
+  anchor.href = mediaUrl.toString();
+  anchor.download = `${filename}${extension}`;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+};
+
 // Componente de Player de Vídeo Aprimorado
 const VideoPlayer = ({
   src,
   thumbnail,
   title,
   onQualifiedView,
+  onDownload,
 }: {
   src: string;
   thumbnail: string;
   title: string;
   onQualifiedView?: (watchedSeconds: number) => void;
+  onDownload?: () => void;
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -280,12 +312,26 @@ const VideoPlayer = ({
               </span>
             </div>
 
-            <button
-              onClick={toggleFullscreen}
-              className="text-white hover:text-primary transition-colors"
-            >
-              {isFullscreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onDownload?.();
+                }}
+                aria-label="Baixar vídeo"
+                title="Baixar vídeo"
+                className="text-white hover:text-primary transition-colors"
+              >
+                <FiDownload size={20} />
+              </button>
+              <button
+                onClick={toggleFullscreen}
+                className="text-white hover:text-primary transition-colors"
+              >
+                {isFullscreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -390,7 +436,7 @@ const AudioPlayer = ({ src, title, author, type, thumbnail, onQualifiedView, onD
   const audioColor = audioTypeInfo[type]?.color || "bg-primary";
   const handleDownload = () => {
     onDownload?.();
-    window.open(src, "_blank", "noreferrer");
+    downloadMediaFile(src, title);
   };
 
   return (
@@ -824,6 +870,12 @@ export const MidiaDetalhe = () => {
     }
   };
 
+  const downloadCurrentMedia = () => {
+    if (!midia?.url) return;
+    void registerDownload(midia.id);
+    downloadMediaFile(midia.url, midia.titulo || "midia");
+  };
+
   const registerViewIfEligible = async (watchedSeconds: number) => {
     const numericId = midia?.id ?? Number(id);
     if (!numericId || Number.isNaN(numericId)) return;
@@ -968,6 +1020,7 @@ export const MidiaDetalhe = () => {
                   thumbnail={midia.imagem}
                   title={midia.titulo}
                   onQualifiedView={registerViewIfEligible}
+                  onDownload={downloadCurrentMedia}
                 />
               ) : midia.type === "AUDIO" ? (
                 <AudioPlayer
@@ -977,7 +1030,7 @@ export const MidiaDetalhe = () => {
                   type={midia.audioType}
                   thumbnail={midia.imagem}
                   onQualifiedView={registerViewIfEligible}
-                  onDownload={() => registerDownload(midia.id)}
+                  onDownload={downloadCurrentMedia}
                 />
               ) : (
                 <div className="bg-black rounded-2xl overflow-hidden">
@@ -1068,17 +1121,15 @@ export const MidiaDetalhe = () => {
                       {midia.descricao}
                     </p>
 
-                    {midia.url && (
-                      <a
-                        href={midia.url}
-                        onClick={() => registerDownload(midia.id)}
-                        target="_blank"
-                        rel="noreferrer"
+                    {(midia.type === "VIDEO" || midia.type === "AUDIO") && midia.url && (
+                      <button
+                        type="button"
+                        onClick={downloadCurrentMedia}
                         className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
                       >
                         <FiDownload />
-                        Abrir/Baixar mídia
-                      </a>
+                        Baixar mídia
+                      </button>
                     )}
                   </div>
                 )}
@@ -1128,17 +1179,15 @@ export const MidiaDetalhe = () => {
                 </div>
               </div>
 
-              {midia.url && (
-                <a
-                  href={midia.url}
-                  onClick={() => registerDownload(midia.id)}
-                  target="_blank"
-                  rel="noreferrer"
+              {(midia.type === "VIDEO" || midia.type === "AUDIO") && midia.url && (
+                <button
+                  type="button"
+                  onClick={downloadCurrentMedia}
                   className="mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
                 >
                   <FiDownload />
-                  Abrir/Baixar
-                </a>
+                  Baixar
+                </button>
               )}
             </div>
 
