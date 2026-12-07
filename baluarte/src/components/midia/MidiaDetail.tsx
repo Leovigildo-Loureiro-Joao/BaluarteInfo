@@ -68,7 +68,7 @@ const downloadMediaFile = (src: string, title: string) => {
     const remainingPath = mediaUrl.pathname.slice(uploadPathStart);
     const alreadyAttachment = remainingPath.split("/").some((part) => part === "fl_attachment" || part.startsWith("fl_attachment:"));
     if (!alreadyAttachment) {
-      mediaUrl.pathname = `${mediaUrl.pathname.slice(0, uploadPathStart)}fl_attachment:${filename}${extension}/${remainingPath}`;
+      mediaUrl.pathname = `${mediaUrl.pathname.slice(0, uploadPathStart)}fl_attachment:${filename}/${remainingPath}`;
     }
   }
 
