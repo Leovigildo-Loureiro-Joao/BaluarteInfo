@@ -137,7 +137,7 @@ public class CloudDinaryService {
                         ObjectUtils.asMap(
                                 "resource_type", resourceType,
                                 "folder", "upload",
-                                "timeout", 120000,
+                                "timeout", 600000,
                                 "chunk_size", 6291456,
                                 "quality", "auto:fast",
                                 "public_id", publicId,
@@ -163,7 +163,7 @@ public class CloudDinaryService {
             } catch (IOException e) {
                 throw new RuntimeException("Falha no upload do arquivo", e);
             }
-        }).get(120, TimeUnit.SECONDS);
+        }).get(600, TimeUnit.SECONDS);
     }
 
 

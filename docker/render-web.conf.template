@@ -20,8 +20,8 @@ server {
         proxy_ssl_name $proxy_host;
         proxy_request_buffering off;
         proxy_buffering off;
-        proxy_read_timeout 300s;
-        proxy_send_timeout 300s;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
         proxy_cookie_path /auth /api/auth;
         proxy_cookie_path / /api/;
     }
